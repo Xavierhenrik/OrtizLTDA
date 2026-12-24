@@ -1,7 +1,3 @@
-html,
-body {
-  height: 100%;
-}
 body {
   min-height: 100vh;
   min-height: 100dvh;
@@ -9,20 +5,27 @@ body {
   flex-direction: column;
   margin: 0;
   font-family: var(--font-body);
-  /* Padrão: foto + scrim na MESMA declaração background-image (evita “furo” entre seções). */
   background-color: #161616;
-  background-image:
-    linear-gradient(var(--color-site-photo-scrim), var(--color-site-photo-scrim)), url('hero-real.jpg');
-  background-position:
-    center top,
-    center top;
-  background-size: cover, cover;
-  background-repeat: no-repeat, no-repeat;
-  background-attachment: fixed, fixed;
   color: var(--color-text);
   position: relative;
-  overflow-x: hidden;
 }
+
+/*
+ * Foto de fundo numa camada fixa, e não em background-attachment: fixed, que o iOS não respeita.
+ * 100lvh evita que ela mude de tamanho quando a barra de endereço do celular some.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  background:
+    linear-gradient(var(--color-site-photo-scrim), var(--color-site-photo-scrim)),
+    url('/hero-real.jpg') center top / cover no-repeat;
+}
+
 .header-sticky {
   position: sticky;
   top: 0;
@@ -324,35 +327,6 @@ nav span.active {
   }
 }
 
-.whatsapp-float {
-  display: none !important;
-}
-.contato-home {
-  margin-top: 40px;
-  background: var(--color-surface-pill);
-  border-radius: var(--radius-panel-lg);
-  display: inline-block;
-  padding: 24px 32px;
-  box-shadow: var(--shadow-pill);
-  text-align: left;
-}
-.contato-home ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.contato-home li {
-  margin-bottom: 12px;
-  font-size: 1.1rem;
-  color: var(--color-text);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.contato-home a {
-  color: var(--color-whatsapp);
-  text-decoration: underline;
-}
 @media (max-width: 900px) {
   .header-sticky {
     flex-direction: column;
@@ -492,22 +466,13 @@ footer {
   text-decoration: none;
 }
 
-@keyframes cta-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(255, 152, 0, 0.18);
-  }
-  100% {
-    box-shadow: 0 0 16px 8px rgba(255, 152, 0, 0.1);
-  }
-}
-
 .btn-ortiz-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   background: var(--color-brand);
-  color: var(--color-text);
+  color: var(--color-on-brand);
   font-size: 1rem;
   font-weight: bold;
   font-family: var(--font-body);
@@ -523,7 +488,7 @@ footer {
 }
 .btn-ortiz-primary:hover {
   background: var(--color-brand-hover);
-  color: var(--color-text);
+  color: var(--color-on-brand);
   transform: scale(1.03);
   box-shadow: var(--shadow-cta-hover);
 }
@@ -544,15 +509,6 @@ footer {
 .btn-ortiz-hero .icon {
   font-size: 1.3em;
 }
-.btn-ortiz-pulse {
-  animation: cta-pulse 1.8s infinite alternate;
-}
-.btn-ortiz-pulse:hover {
-  animation: none;
-  transform: scale(1.04);
-  box-shadow: var(--shadow-cta-hover);
-}
-
 .btn-ortiz-outline {
   display: inline-flex;
   align-items: center;
@@ -576,7 +532,7 @@ footer {
 .btn-ortiz-outline:hover,
 .btn-ortiz-outline:focus-visible {
   background: var(--color-brand);
-  color: var(--color-btn-outline-hover-fg);
+  color: var(--color-on-brand);
   border-color: transparent;
   transform: scale(1.02);
 }
@@ -626,15 +582,9 @@ footer {
   transform: scale(1.03);
 }
 
-/* ——— Responsividade: mobile / tablet (site público) ——— */
-/* Fundo fixo em iOS/Android costuma causar cortes e jank; em telas estreitas usa scroll. */
-/* iOS/Android: fixed no body costuma gerar artefatos; scroll mantém uma faixa contínua */
 @media (max-width: 900px) {
-  body {
-    background-attachment: scroll, scroll;
-    background-position:
-      center center,
-      center center;
+  body::before {
+    background-position: center center;
   }
 
   .hero {

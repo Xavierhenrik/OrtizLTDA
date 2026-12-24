@@ -153,7 +153,7 @@ main.admin-shell {
 }
 
 .admin-modal {
-  display: none;
+  display: flex;
   position: fixed;
   inset: 0;
   background: var(--color-overlay-admin);
@@ -163,10 +163,6 @@ main.admin-shell {
   padding: 1rem;
   backdrop-filter: blur(3px);
   overflow-x: hidden;
-}
-
-.admin-modal.admin-modal--open {
-  display: flex;
 }
 
 .admin-modal-inner {
@@ -184,6 +180,10 @@ main.admin-shell {
 }
 
 .admin-modal-body {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
   display: grid;
   grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
   gap: 1.5rem 2rem;
@@ -349,36 +349,6 @@ main.admin-shell {
   width: 100%;
 }
 
-.admin-gallery-item--enter {
-  animation: admin-gallery-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@keyframes admin-gallery-enter {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .admin-gallery-item--enter {
-    animation: admin-gallery-enter-reduced 0.35s ease both;
-  }
-
-  @keyframes admin-gallery-enter-reduced {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-}
-
 .admin-gallery-thumb-wrap {
   position: relative;
   width: 96px;
@@ -538,6 +508,12 @@ main.admin-shell {
   line-height: 1.4;
 }
 
+.admin-import-stats:empty {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .admin-modal-inner .admin-dropzone .btn-ortiz-outline {
   border-color: rgba(255, 152, 0, 0.55);
   color: var(--color-accent-gold);
@@ -580,10 +556,6 @@ main.admin-shell {
   height: 100%;
   object-fit: cover;
   display: block;
-}
-
-.admin-pending-thumb--placeholder {
-  background: linear-gradient(135deg, #eee 0%, #ddd 100%);
 }
 
 .admin-pending-remove {
@@ -682,52 +654,6 @@ main.admin-shell {
   color: var(--color-brand);
 }
 
-.admin-upload-progress {
-  flex: 1 1 100%;
-  width: 100%;
-  margin-bottom: 0.25rem;
-}
-
-.admin-upload-progress-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.75rem;
-  margin-bottom: 0.4rem;
-}
-
-.admin-upload-progress-label {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.88);
-}
-
-.admin-upload-progress-pct {
-  font-size: 0.82rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-accent-gold);
-}
-
-.admin-upload-progress-track {
-  height: 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  overflow: hidden;
-}
-
-.admin-upload-progress-fill {
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--color-brand) 0%, var(--color-accent-gold) 100%);
-  transition: width 0.25s ease;
-}
-
-.admin-upload-progress-meta {
-  margin: 0.35rem 0 0;
-  font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.55);
-}
-
 .admin-modal-inner .modal-footer .btn-modal-cancel:disabled,
 .admin-modal-inner .modal-footer .btn-modal-save:disabled {
   opacity: 0.55;
@@ -824,8 +750,8 @@ main.admin-shell {
   font-weight: 600;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .admin-confirm-backdrop {
-    animation: none;
-  }
+.admin-save-status {
+  margin: 0 auto 0 0;
+  align-self: center;
+  color: var(--color-text-soft);
 }

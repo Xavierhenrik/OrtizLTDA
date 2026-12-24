@@ -10,7 +10,7 @@ type Props = { params: { id: string } };
 export const revalidate = 86400;
 
 export async function generateStaticParams() {
-  return (await listProjects()).map((project) => ({ id: project._id }));
+  return (await listProjects()).map((project) => ({ id: project.id }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: project.title,
     description,
-    alternates: { canonical: `/projetos/${project._id}` },
+    alternates: { canonical: `/projetos/${project.id}` },
     openGraph: { title: project.title, description, images: project.imageUrls.slice(0, 1) },
   };
 }

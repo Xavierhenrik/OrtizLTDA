@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
-// Login e cliente do Supabase só interessam ao administrador: ficam fora do JS do visitante.
+// Só interessa ao administrador: fica fora do JavaScript do visitante.
 const AdminLoginModal = dynamic(() =>
   import('@/components/admin-login-modal').then((module) => module.AdminLoginModal)
 );
@@ -22,25 +22,12 @@ export function SiteHeader() {
       return;
     }
 
-    try {
-      const { createBrowserSupabase } = await import('@/lib/supabase/browser');
-      const supabase = createBrowserSupabase();
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (session?.user) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('is_admin')
-          .eq('id', session.user.id)
-          .maybeSingle();
-        if (profile?.is_admin) {
-          router.push('/admin');
-          return;
-        }
-      }
-    } catch {
-      void 0;
+    const { isAdmin } = await fetch('/api/auth/session')
+      .then((response) => response.json() as Promise<{ isAdmin: boolean }>)
+      .catch(() => ({ isAdmin: false }));
+    if (isAdmin) {
+      router.push('/admin');
+      return;
     }
     setAdminLoginOpen(true);
   }, [pathname, router]);
@@ -96,7 +83,7 @@ export function SiteHeader() {
           </li>
         </ul>
       </nav>
-      {adminLoginOpen ? <AdminLoginModal open onClose={() => setAdminLoginOpen(false)} /> : null}
+      {adminLoginOpen ? <AdminLoginModal onClose={() => setAdminLoginOpen(false)} /> : null}
     </header>
   );
 }

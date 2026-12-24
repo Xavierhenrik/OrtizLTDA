@@ -15,9 +15,20 @@ function storageImagePattern() {
   ];
 }
 
+// Sem script-src: exigiria nonce por requisição e tornaria dinâmicas as páginas estáticas.
+const SECURITY_HEADERS = [
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: '/:path*', headers: SECURITY_HEADERS }];
+  },
   images: {
     remotePatterns: storageImagePattern(),
     // Cada foto enviada tem nome único, então a versão otimizada nunca fica desatualizada.

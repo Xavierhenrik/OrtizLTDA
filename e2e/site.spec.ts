@@ -54,3 +54,17 @@ test('sitemap lista os projetos', async ({ request }) => {
   expect(xml).toContain('/projetos/10000000-0000-4000-8000-000000000001');
   expect(await (await request.get('/robots.txt')).text()).toContain('sitemap.xml');
 });
+
+test('voltar do projeto devolve a lista na mesma posição', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 500 });
+  await page.goto('/projetos');
+  await page.getByRole('link', { name: /Galpão de exemplo/ }).scrollIntoViewIfNeeded();
+  const position = await page.evaluate(() => window.scrollY);
+  expect(position).toBeGreaterThan(0);
+
+  await page.getByRole('link', { name: /Galpão de exemplo/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Galpão de exemplo');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(position);
+  await page.goBack();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(position - 2);
+});

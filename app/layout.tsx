@@ -5,6 +5,7 @@ import { AccessibilityProvider } from '@/lib/accessibility-context';
 import { SITE } from '@/lib/site';
 import { Inter, Montserrat } from 'next/font/google';
 import './globals.css';
+import './site.css';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -44,9 +45,6 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${inter.variable} ${montserrat.variable}`}>
-      <head>
-        <link rel="stylesheet" href="/style.css" />
-      </head>
       <body>
         <AccessibilityProvider>
           {children}

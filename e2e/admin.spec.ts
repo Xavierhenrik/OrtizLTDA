@@ -7,7 +7,10 @@ const PHOTO = Buffer.from(
 );
 const photo = (name: string) => ({ name, mimeType: 'image/png', buffer: PHOTO });
 
-type State = { projects: { id: string; title: string; image_urls: string[] }[]; files: string[] };
+type State = {
+  projects: { id: string; title: string; image_urls: string[]; updated_at: string }[];
+  files: string[];
+};
 const control = async (action: string) =>
   (await fetch(`${SUPABASE}/__test/${action}`)).json() as Promise<State>;
 
@@ -42,6 +45,7 @@ test('cria, edita e exclui um projeto com as imagens', async ({ page }) => {
   await form(page).getByLabel('Descrição').fill('Deck em madeira.');
   await page.locator('#images').setInputFiles([photo('a.png'), photo('b.png')]);
   await form(page).getByRole('button', { name: 'Salvar' }).click();
+  await expect(form(page).getByText('Projeto salvo.')).toBeVisible();
   await expect(form(page).getByText('2/2')).toBeVisible();
   await form(page).getByRole('button', { name: 'Fechar' }).click();
 
@@ -110,16 +114,84 @@ test('Esc durante o envio não fecha o formulário', async ({ page }) => {
   await expect(form(page)).toBeHidden();
 });
 
+test('pergunta antes de descartar o que não foi salvo', async ({ page }) => {
+  await login(page);
+  await card(page, 'Casa de exemplo').getByRole('button', { name: 'Editar' }).click();
+  await form(page).getByLabel('Título').fill('Outro nome');
+
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await page.keyboard.press('Escape');
+  await expect(form(page).getByLabel('Título')).toHaveValue('Outro nome');
+
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.keyboard.press('Escape');
+  await expect(form(page)).toBeHidden();
+  await expect(card(page, 'Casa de exemplo').getByRole('button', { name: 'Editar' })).toBeFocused();
+});
+
+test('segunda aba desatualizada não sobrescreve a primeira', async ({ page, context }) => {
+  await login(page);
+  await expect(page).toHaveURL('/admin');
+  const other = await context.newPage();
+  await other.goto('/admin');
+  for (const tab of [page, other]) {
+    await card(tab, 'Casa de exemplo').getByRole('button', { name: 'Editar' }).click();
+  }
+
+  await form(page).getByRole('button', { name: 'Remover imagem 1' }).click();
+  await form(page).getByRole('button', { name: 'Salvar' }).click();
+  await expect(form(page).getByText('Projeto salvo.')).toBeVisible();
+
+  await form(other).getByLabel('Título').fill('Título da segunda aba');
+  await form(other).getByRole('button', { name: 'Salvar' }).click();
+  await expect(form(other).getByRole('alert')).toContainText('outra aba');
+
+  const house = (await control('state')).projects.find(({ title }) => title === 'Casa de exemplo')!;
+  expect(house.image_urls).toHaveLength(2);
+});
+
+test('sair encerra a sessão, e o cookie não é legível por scripts', async ({ page, context }) => {
+  await login(page);
+  await expect(page).toHaveURL('/admin');
+  const session = (await context.cookies()).filter(({ name }) => name.startsWith('sb-'));
+  expect(session.length).toBeGreaterThan(0);
+  expect(session.every(({ httpOnly }) => httpOnly)).toBe(true);
+
+  await page.getByRole('button', { name: 'Sair' }).click();
+  await expect(page).toHaveURL('/');
+  await page.goto('/admin');
+  await expect(page).toHaveURL('/');
+});
+
+test('API responde ao erro de quem chama sem virar 500', async ({ page }) => {
+  // Buffer: o Playwright serializaria de novo um texto que não é JSON válido.
+  const post = (url: string, body: string) =>
+    page.request.post(url, { headers: { 'Content-Type': 'application/json' }, data: Buffer.from(body) });
+  expect((await post('/api/auth/admin-login', '{')).status()).toBe(400);
+  expect((await post('/api/projects', '{}')).status()).toBe(401);
+
+  await login(page);
+  await expect(page).toHaveURL('/admin');
+  const invalid = await post('/api/projects', '{"title":" "}');
+  expect(invalid.status()).toBe(400);
+  expect((await invalid.json()).message).toContain('Título');
+  expect((await page.request.delete('/api/projects/nao-existe')).status()).toBe(400);
+  expect((await page.request.delete('/api/projects/99999999-0000-4000-8000-000000000000')).status()).toBe(
+    404
+  );
+});
+
 test('API recusa imagens que não são do projeto', async ({ page }) => {
   await login(page);
   await expect(page).toHaveURL('/admin');
   const [warehouse, house] = (await control('state')).projects;
   const response = await page.request.put(`/api/projects/${house.id}`, {
-    multipart: {
+    data: {
       title: 'Casa',
       description: 'Casa',
       category: 'residencial',
-      keepImageUrls: JSON.stringify(warehouse.image_urls),
+      imageUrls: warehouse.image_urls,
+      updatedAt: house.updated_at,
     },
   });
   expect(response.status()).toBe(409);

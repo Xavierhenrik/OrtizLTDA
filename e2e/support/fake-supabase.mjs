@@ -144,6 +144,7 @@ function handleRest(req, res, url, body) {
       : send(res, 406, {
           code: 'PGRST116',
           message: 'JSON object requested, multiple (or no) rows returned',
+          details: `The result contains ${rows.length} rows`,
         });
   }
   return send(res, 200, rows);
