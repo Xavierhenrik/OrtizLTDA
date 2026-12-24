@@ -21,7 +21,7 @@ flowchart LR
   CDN -. "gera a partir de" .-> DB
 ```
 
-O visitante recebe páginas prontas, que só são refeitas quando o painel altera algo. Se o banco cair, a última versão boa continua no ar.
+O visitante recebe páginas prontas, que só são refeitas quando o painel altera algo. Se o banco cair, a última versão continua no ar, salvo logo após uma alteração.
 
 ## Rodar localmente
 
@@ -44,7 +44,7 @@ Para usar um Supabase de verdade, copie `.env.example` para `.env.local`, preenc
 | `npm run test:e2e` | Site e painel num navegador, com o build de produção                          |
 | `npm run check`    | Formatação, lint, tipos e `npm test`, como no CI                              |
 
-Na primeira vez, o e2e pede `npx playwright install chromium`.
+Na primeira vez, o e2e pede `npx playwright install chromium`. Encerre o `dev:fake` antes: os dois usam a mesma porta.
 
 ## Decisões que valem a leitura
 

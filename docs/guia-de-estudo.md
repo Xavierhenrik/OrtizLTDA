@@ -7,7 +7,7 @@ flowchart LR
   A["1. Funções e listas"] --> B["2. Tipos"] --> C["3. Assíncrono"] --> D["4. Servidor"] --> E["5. React"] --> F["6. Testes"]
 ```
 
-Antes de começar: `npm ci`, `npm run dev:fake` num terminal e `npm run test:watch` em outro.
+Antes de começar: `npm ci`, `npm run dev:fake` num terminal e `npm run test:watch` em outro. Encerre o `dev:fake` antes de rodar `build:fake` ou `test:e2e`, porque usam a mesma porta.
 
 ## 1. Funções e listas
 
@@ -68,7 +68,7 @@ O código roda numa thread só. `await` não a bloqueia: devolve o controle, e a
 
 `'use client'` no topo marca a fronteira: dali para baixo, o código também vai para o navegador.
 
-**Exercício.** Faça a galeria abrir na foto indicada pelo endereço, como `?foto=3`. Decida onde ler o parâmetro sem que a página deixe de ser estática, e confira na saída do `npm run build`.
+**Exercício.** Faça a galeria abrir na foto indicada pelo endereço, como `?foto=3`. Decida onde ler o parâmetro sem que a página deixe de ser estática, e confira na saída do `npm run build:fake`.
 
 ## 6. Testes
 

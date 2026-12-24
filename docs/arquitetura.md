@@ -108,7 +108,7 @@ O `proxy.ts` só evita mostrar o painel a quem não entrou. Quem protege os dado
 
 O `keep-alive` existe porque o plano gratuito do Supabase pausa projetos sem uso.
 
-**Erros** têm sempre o formato `{ "message": "..." }`:
+**Erros** das rotas do painel e do login têm o formato `{ "message": "..." }`:
 
 | Código | Significado                                       |
 | ------ | ------------------------------------------------- |
@@ -117,4 +117,7 @@ O `keep-alive` existe porque o plano gratuito do Supabase pausa projetos sem uso
 | 403    | Sessão sem permissão                              |
 | 404    | Projeto não existe                                |
 | 409    | O projeto mudou desde que o formulário foi aberto |
+| 429    | Tentativas demais de login                        |
 | 500    | Falha inesperada; o detalhe fica só no log        |
+
+O `keep-alive` é a exceção: responde 503 com `{ "ok": false }` se o banco não atender.
