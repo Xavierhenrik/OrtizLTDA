@@ -87,8 +87,8 @@ export function AdminLoginModal({ open, onClose }: AdminLoginModalProps) {
             <p className="admin-mobile-notice__text">
               <i className="fas fa-desktop admin-mobile-notice__icon" aria-hidden />
               <span>
-                <strong>Experiência completa.</strong> Para revisar galerias e editar projetos com mais espaço na tela,
-                recomendamos abrir o painel no computador ou em tablet.
+                <strong>Experiência completa.</strong> Para revisar galerias e editar projetos com mais espaço
+                na tela, recomendamos abrir o painel no computador ou em tablet.
               </span>
             </p>
           </aside>

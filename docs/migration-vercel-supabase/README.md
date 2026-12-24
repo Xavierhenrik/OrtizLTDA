@@ -8,12 +8,12 @@ Documento de referência para implementação. **Público-alvo:** desenvolvedore
 
 ## 0. Metadados (contexto fixo)
 
-| Campo | Valor |
-|--------|--------|
-| Repositório | `ortizltda-site` — Next.js (App Router) + estáticos em `public/` |
-| Estado atual | PostgreSQL/Auth/Storage via **Supabase**; deploy alvo **Vercel** |
-| Histórico (pré-migração) | MongoDB, sessão `connect-mongo`, uploads em `public/uploads/` |
-| Idioma deste doc | PT-BR |
+| Campo                    | Valor                                                            |
+| ------------------------ | ---------------------------------------------------------------- |
+| Repositório              | `ortizltda-site` — Next.js (App Router) + estáticos em `public/` |
+| Estado atual             | PostgreSQL/Auth/Storage via **Supabase**; deploy alvo **Vercel** |
+| Histórico (pré-migração) | MongoDB, sessão `connect-mongo`, uploads em `public/uploads/`    |
+| Idioma deste doc         | PT-BR                                                            |
 
 **Invariante:** Não presuma outros microserviços; este repo é o escopo. Se integração externa for necessária, peça contrato explícito ao time.
 
@@ -35,25 +35,25 @@ Arquivo: `package.json`
 
 ### 1.3 Dados (Supabase)
 
-| Recurso | Onde |
-|--------|------|
+| Recurso                           | Onde                                                           |
+| --------------------------------- | -------------------------------------------------------------- |
 | Projetos + URLs de imagem (jsonb) | tabela `public.projects` (migration em `supabase/migrations/`) |
-| Admin | `public.profiles.is_admin` + Supabase Auth |
+| Admin                             | `public.profiles.is_admin` + Supabase Auth                     |
 
 ### 1.4 Rotas e contratos HTTP (preservar comportamento)
 
-| Método | Caminho | Auth | Corpo / notas |
-|--------|---------|------|----------------|
-| GET | `/` | — | `app/page.tsx` |
-| GET | `/projetos` | — | `app/projetos/page.tsx` |
-| GET | `/admin/login` | — | `app/admin/login/page.tsx` |
-| POST | `/admin/login` | — | JSON `{ email, password }` → `{ success: true }` ou 401 |
-| GET | `/admin/logout` | — | destroy session + redirect `/admin/login` |
-| GET | `/admin` | sessão Supabase | `app/admin/page.tsx` |
-| GET | `/api/projects` | — | JSON array de projetos |
-| POST | `/api/projects` | sessão | multipart: `title`, `description`, `category`, `images[]` |
-| PUT | `/api/projects/:id` | sessão | multipart; opcionalmente novas imagens |
-| DELETE | `/api/projects/:id` | sessão | — |
+| Método | Caminho             | Auth            | Corpo / notas                                             |
+| ------ | ------------------- | --------------- | --------------------------------------------------------- |
+| GET    | `/`                 | —               | `app/page.tsx`                                            |
+| GET    | `/projetos`         | —               | `app/projetos/page.tsx`                                   |
+| GET    | `/admin/login`      | —               | `app/admin/login/page.tsx`                                |
+| POST   | `/admin/login`      | —               | JSON `{ email, password }` → `{ success: true }` ou 401   |
+| GET    | `/admin/logout`     | —               | destroy session + redirect `/admin/login`                 |
+| GET    | `/admin`            | sessão Supabase | `app/admin/page.tsx`                                      |
+| GET    | `/api/projects`     | —               | JSON array de projetos                                    |
+| POST   | `/api/projects`     | sessão          | multipart: `title`, `description`, `category`, `images[]` |
+| PUT    | `/api/projects/:id` | sessão          | multipart; opcionalmente novas imagens                    |
+| DELETE | `/api/projects/:id` | sessão          | —                                                         |
 
 Consumidores no front (React/`app/`):
 
@@ -70,13 +70,13 @@ Consumidores no front (React/`app/`):
 
 ## 2. Arquitetura alvo (decisões)
 
-| Tema | Decisão recomendada |
-|------|---------------------|
-| Hospedagem | **Next.js** (App Router) na Vercel: páginas + Route Handlers substituem Express monolítico. |
-| Banco | **Supabase = PostgreSQL**; migrations versionadas (SQL no repositório). |
-| Auth | **Supabase Auth** (email/senha) + perfil (`is_admin`). Evitar duplicar bcrypt + sessão manual salvo requisito explícito. |
-| Upload | **Supabase Storage**; URLs persistidas no Postgres (tabela de imagens ou `jsonb`). |
-| IDs | Preferir **UUID** em tabelas novas; migrar `ObjectId` do Mongo via script com mapeamento ou novos IDs + atualização de referências. |
+| Tema       | Decisão recomendada                                                                                                                 |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Hospedagem | **Next.js** (App Router) na Vercel: páginas + Route Handlers substituem Express monolítico.                                         |
+| Banco      | **Supabase = PostgreSQL**; migrations versionadas (SQL no repositório).                                                             |
+| Auth       | **Supabase Auth** (email/senha) + perfil (`is_admin`). Evitar duplicar bcrypt + sessão manual salvo requisito explícito.            |
+| Upload     | **Supabase Storage**; URLs persistidas no Postgres (tabela de imagens ou `jsonb`).                                                  |
+| IDs        | Preferir **UUID** em tabelas novas; migrar `ObjectId` do Mongo via script com mapeamento ou novos IDs + atualização de referências. |
 
 ---
 
@@ -94,11 +94,11 @@ Ajuste nomes com o padrão do time; mantenha RLS alinhado ao auth.
 
 ## 4. Variáveis de ambiente (checklist)
 
-| Variável | Onde | Uso |
-|----------|------|-----|
-| `NEXT_PUBLIC_SUPABASE_URL` | Cliente + servidor | URL do projeto Supabase |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Cliente + servidor | Chave pública (respeitar RLS) |
-| `SUPABASE_SERVICE_ROLE_KEY` | **Somente servidor** (Route Handlers / scripts) | Operações privilegiadas; nunca expor ao browser |
+| Variável                        | Onde                                            | Uso                                             |
+| ------------------------------- | ----------------------------------------------- | ----------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Cliente + servidor                              | URL do projeto Supabase                         |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Cliente + servidor                              | Chave pública (respeitar RLS)                   |
+| `SUPABASE_SERVICE_ROLE_KEY`     | **Somente servidor** (Route Handlers / scripts) | Operações privilegiadas; nunca expor ao browser |
 
 Variáveis Mongo/Express não existem mais neste repositório. Ver `.env.example` na raiz.
 
@@ -160,11 +160,11 @@ Variáveis Mongo/Express não existem mais neste repositório. Ver `.env.example
 
 ## 7. Riscos e mitigações
 
-| Risco | Mitigação |
-|-------|-----------|
+| Risco                        | Mitigação                                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
 | Limite de body em serverless | Upload direto ao Storage com URL assinada (padrão Supabase) se multipart estourar limites. |
-| IDs Mongo vs UUID | Tabela de mapeamento na migração ou novos IDs + script de substituição de links. |
-| Cookies / CORS | Seguir guia Supabase SSR para Next; testar em domínio real e Preview URL. |
+| IDs Mongo vs UUID            | Tabela de mapeamento na migração ou novos IDs + script de substituição de links.           |
+| Cookies / CORS               | Seguir guia Supabase SSR para Next; testar em domínio real e Preview URL.                  |
 
 ---
 
@@ -190,4 +190,4 @@ public/style.css         # Estilos globais (assets de imagem conforme repo)
 
 ---
 
-*Última estruturação alinhada ao repositório OrtizLTDA; revisar após grandes mudanças de branch.*
+_Última estruturação alinhada ao repositório OrtizLTDA; revisar após grandes mudanças de branch._

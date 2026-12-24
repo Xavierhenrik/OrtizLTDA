@@ -16,7 +16,13 @@ public/uploads/
 # Ignorar logs
 *.log
 
-# Ignorar arquivos de lock
-package-lock.json
 
 # Observação: /docs não é ignorado — documentação pode versionar em docs/
+# Testes
+coverage/
+test-results/
+playwright-report/
+
+# Vercel e TypeScript
+.vercel/
+*.tsbuildinfo

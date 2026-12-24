@@ -71,7 +71,11 @@ export function SiteHeader() {
             </Link>
           </li>
           <li>
-            <button type="button" className={pathname.startsWith('/admin') ? 'active' : undefined} onClick={onAdminNav}>
+            <button
+              type="button"
+              className={pathname.startsWith('/admin') ? 'active' : undefined}
+              onClick={onAdminNav}
+            >
               Admin
             </button>
           </li>

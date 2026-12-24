@@ -110,8 +110,11 @@ export default function ProjetosPage() {
     hasGallery,
   });
   const infoContentKey = `${currentProjectTitle}|${currentProjectCategory}|${currentProjectDescription}`;
-  const { columnRef: infoColumnRef, contentRef: infoContentRef, alignMode: infoAlignMode } =
-    useProjetosModalInfoAlign(modalOpen, infoContentKey);
+  const {
+    columnRef: infoColumnRef,
+    contentRef: infoContentRef,
+    alignMode: infoAlignMode,
+  } = useProjetosModalInfoAlign(modalOpen, infoContentKey);
   const modalImageSizes =
     modalLayout.galleryFrameWidth > 0 ? `${Math.round(modalLayout.galleryFrameWidth)}px` : '90vw';
   const imageEnterClass =
