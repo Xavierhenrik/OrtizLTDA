@@ -56,6 +56,7 @@ export function AdminLoginForm({ onSuccess }: AdminLoginFormProps) {
             name="email"
             required
             autoComplete="email"
+            data-autofocus
             aria-invalid={invalid}
             aria-describedby={describedBy}
           />

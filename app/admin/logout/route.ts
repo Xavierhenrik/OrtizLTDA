@@ -1,9 +1,8 @@
-import { NextResponse } from 'next/server';
 import { createServerSupabase } from '@/lib/supabase/server';
 
-export async function GET(request: Request) {
-  const supabase = createServerSupabase();
-  await supabase.auth.signOut();
-  const origin = new URL(request.url).origin;
-  return NextResponse.redirect(new URL('/', origin));
+/** POST, e não GET: um link em outro site não pode encerrar a sessão do administrador. */
+export async function POST() {
+  await createServerSupabase().auth.signOut();
+  // 303 faz o navegador seguir com GET. Caminho relativo: atrás de proxy, request.url traz o host interno.
+  return new Response(null, { status: 303, headers: { Location: '/' } });
 }

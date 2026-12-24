@@ -25,7 +25,7 @@ export default async function ProjetosPage() {
       <div className="projetos-lista">
         {projects.length === 0 ? <p className="projetos-vazio">Nenhum projeto cadastrado ainda.</p> : null}
         {projects.map((project, position) => (
-          <Link href={`/projetos/${project._id}`} className="projeto-card" key={project._id}>
+          <Link href={`/projetos/${project.id}`} className="projeto-card" key={project.id}>
             {project.imageUrls.length > 0 ? (
               <Image
                 src={project.imageUrls[0]}

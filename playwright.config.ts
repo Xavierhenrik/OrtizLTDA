@@ -18,7 +18,7 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: 'npm run build && npm run start -- -p 3100',
+      command: 'npx next build --no-lint && npm run start -- -p 3100',
       url: APP_URL,
       timeout: 180_000,
       reuseExistingServer: false,

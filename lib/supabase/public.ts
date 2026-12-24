@@ -1,3 +1,4 @@
+import { supabaseEnv } from '@/lib/env';
 import { createClient } from '@supabase/supabase-js';
 
 /**
@@ -5,7 +6,8 @@ import { createClient } from '@supabase/supabase-js';
  * gerar as páginas de projeto estaticamente: `cookies()` tornaria a rota dinâmica.
  */
 export function createPublicSupabase() {
-  return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+  const { url, anonKey } = supabaseEnv();
+  return createClient(url, anonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }

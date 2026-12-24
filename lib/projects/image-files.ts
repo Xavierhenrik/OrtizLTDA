@@ -55,12 +55,17 @@ export function sortImageFilesByPath(files: File[]): File[] {
   return [...files].sort((a, b) => naturalCompare(getFileRelativePath(a), getFileRelativePath(b)));
 }
 
+/** Mesmo caminho e mesmo tamanho: tratamos como o mesmo arquivo. */
+export function imageFileKey(file: File): string {
+  return `${getFileRelativePath(file)}\0${file.size}`;
+}
+
 export function dedupeImageFiles(files: File[]): File[] {
   const seen = new Set<string>();
   const result: File[] = [];
 
   for (const file of files) {
-    const key = `${getFileRelativePath(file)}\0${file.size}`;
+    const key = imageFileKey(file);
     if (seen.has(key)) continue;
     seen.add(key);
     result.push(file);
@@ -91,15 +96,17 @@ function countUniqueFolders(files: File[]): number {
   return folders.size;
 }
 
+export type ImportStats = {
+  total: number;
+  accepted: number;
+  ignored: number;
+  duplicates: number;
+  folderCount: number;
+};
+
 export function processIncomingImageFiles(fileList: FileList | File[]): {
   files: File[];
-  stats: {
-    total: number;
-    accepted: number;
-    ignored: number;
-    duplicates: number;
-    folderCount: number;
-  };
+  stats: ImportStats;
 } {
   const all = Array.from(fileList);
   const total = all.length;
@@ -142,4 +149,19 @@ export function groupFilesByFolder(files: File[]): Map<string, File[]> {
   }
 
   return groups;
+}
+
+const count = (n: number, singular: string, plural: string) => `${n} ${n === 1 ? singular : plural}`;
+
+export function formatImportStats({ accepted, ignored, duplicates, folderCount }: ImportStats): string {
+  const base =
+    accepted === 0
+      ? 'Nenhuma imagem válida encontrada'
+      : count(accepted, 'imagem adicionada', 'imagens adicionadas') +
+        (folderCount > 0 ? ` de ${count(folderCount, 'pasta', 'pastas')}` : '');
+  const extras = [
+    ignored > 0 ? count(ignored, 'ignorado', 'ignorados') : '',
+    duplicates > 0 ? count(duplicates, 'duplicado', 'duplicados') : '',
+  ].filter(Boolean);
+  return extras.length > 0 ? `${base} (${extras.join(', ')})` : base;
 }
