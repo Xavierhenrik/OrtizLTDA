@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { AccessibilityToolbar } from '@/components/accessibility-toolbar';
 import { VlibrasWidget } from '@/components/vlibras-widget';
-import { SITE } from '@/lib/site';
+import { OPEN_GRAPH, SITE } from '@/lib/site';
 import { Inter, Montserrat } from 'next/font/google';
 import './globals.css';
 import './site.css';
@@ -23,12 +23,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: 'Ortiz Ltda — Construção Civil', template: '%s | Ortiz Ltda' },
   description: SITE.description,
-  openGraph: {
-    siteName: SITE.name,
-    locale: 'pt_BR',
-    type: 'website',
-    images: [{ url: '/hero-real.jpg', width: 1280, height: 720 }],
-  },
+  openGraph: OPEN_GRAPH,
   icons: {
     icon: '/logo-construtora-ortiz.png',
     apple: '/logo-construtora-ortiz.png',

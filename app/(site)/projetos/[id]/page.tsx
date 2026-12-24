@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ProjectGallery } from '@/components/project-gallery';
 import { categoryLabel } from '@/lib/projects/categories';
 import { getProject, listProjects } from '@/lib/projects/queries';
+import { OPEN_GRAPH } from '@/lib/site';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -22,7 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: project.title,
     description,
     alternates: { canonical: `/projetos/${project.id}` },
-    openGraph: { title: project.title, description, images: project.imageUrls.slice(0, 1) },
+    // Título e descrição são herdados dos campos acima.
+    openGraph: project.imageUrls.length > 0 ? { ...OPEN_GRAPH, images: project.imageUrls[0] } : OPEN_GRAPH,
   };
 }
 

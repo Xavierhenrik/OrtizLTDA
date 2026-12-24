@@ -17,11 +17,25 @@ export class PartialUploadError extends Error {
   }
 }
 
+/** A resposta se perdeu: o servidor pode ou não ter gravado. Repetir às cegas duplicaria dados. */
+export class UncertainResultError extends Error {
+  constructor() {
+    super(
+      'A conexão caiu e não dá para saber se tudo foi gravado. Feche, confira o projeto na lista e abra de novo.'
+    );
+    this.name = 'UncertainResultError';
+  }
+}
+
 async function request(url: string, init: RequestInit): Promise<Response> {
-  const response = await fetch(url, init);
+  const response = await fetch(url, init).catch(() => {
+    throw new UncertainResultError();
+  });
   if (response.ok) return response;
   // Um 413 da Vercel, por exemplo, não vem em JSON.
   const body = (await response.json().catch(() => null)) as { message?: string } | null;
+  // 5xx sem o nosso formato vem da plataforma (tempo esgotado, por exemplo), não da rota.
+  if (!body?.message && response.status >= 500) throw new UncertainResultError();
   throw new Error(body?.message ?? `Erro ${response.status}. Tente novamente.`);
 }
 
@@ -56,6 +70,7 @@ export async function uploadImages(
       const response = await request(`/api/projects/${project.id}/images`, { method: 'POST', body });
       current = (await response.json()) as Project;
     } catch (error) {
+      if (error instanceof UncertainResultError) throw error;
       const reason = error instanceof Error ? error.message : 'Falha de rede.';
       throw new PartialUploadError(reason, completed, current);
     }

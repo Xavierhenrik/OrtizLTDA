@@ -3,6 +3,9 @@ import { faBriefcase, faComments } from '@fortawesome/free-solid-svg-icons';
 import { SITE } from '@/lib/site';
 import Link from 'next/link';
 
+/** O conteúdo é fixo, mas o ano do rodapé não. */
+export const revalidate = 86400;
+
 export default function HomePage() {
   return (
     <main id="conteudo-principal" tabIndex={-1}>

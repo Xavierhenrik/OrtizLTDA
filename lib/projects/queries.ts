@@ -4,8 +4,8 @@ import { projectIdSchema } from '@/lib/projects/schema';
 import { createPublicSupabase } from '@/lib/supabase/public';
 
 /**
- * Em falha, lança em vez de devolver lista vazia: assim o Next mantém no ar a última página boa,
- * e o visitante não vê "nenhum projeto" por causa de uma queda do banco.
+ * Em falha, lança em vez de devolver lista vazia: uma queda do banco não pode virar uma página
+ * "nenhum projeto" guardada em cache.
  */
 export async function listProjects(supabase = createPublicSupabase()) {
   const { data, error } = await supabase

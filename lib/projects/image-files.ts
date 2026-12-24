@@ -156,7 +156,9 @@ const count = (n: number, singular: string, plural: string) => `${n} ${n === 1 ?
 export function formatImportStats({ accepted, ignored, duplicates, folderCount }: ImportStats): string {
   const base =
     accepted === 0
-      ? 'Nenhuma imagem válida encontrada'
+      ? duplicates > 0
+        ? 'Nenhuma imagem nova'
+        : 'Nenhuma imagem válida encontrada'
       : count(accepted, 'imagem adicionada', 'imagens adicionadas') +
         (folderCount > 0 ? ` de ${count(folderCount, 'pasta', 'pastas')}` : '');
   const extras = [

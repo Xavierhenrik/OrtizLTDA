@@ -16,11 +16,16 @@ export async function POST(request: Request) {
 
     const supabase = await createServerSupabase();
     const { error } = await supabase.auth.signInWithPassword(credentials.data);
+    if (error?.status === 429) {
+      throw new AppError(429, 'Muitas tentativas. Aguarde alguns minutos e tente de novo.');
+    }
+    // Sem status (falha de rede) ou 5xx o problema é nosso: não culpar a senha de quem digitou certo.
+    if (error && (!error.status || error.status >= 500)) throw error;
     if (error) throw invalid;
 
     const { isAdmin } = await getAdminUser(supabase);
     if (!isAdmin) {
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: 'local' });
       throw new AppError(403, 'Acesso negado');
     }
     return NextResponse.json({ success: true });

@@ -32,13 +32,23 @@ export async function compressImage(file: File): Promise<File> {
   }
 
   const canvas = document.createElement('canvas');
-  Object.assign(canvas, fitWithin(bitmap.width, bitmap.height));
-  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
+  const context = canvas.getContext('2d')!;
+  try {
+    Object.assign(canvas, fitWithin(bitmap.width, bitmap.height));
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  } finally {
+    bitmap.close();
+  }
 
   // Navegador sem encoder WebP devolve PNG em silêncio, que ficaria maior que o original.
   let blob = await toBlob(canvas, 'image/webp');
-  if (blob?.type !== 'image/webp') blob = await toBlob(canvas, 'image/jpeg');
+  if (blob?.type !== 'image/webp') {
+    // JPEG não tem transparência: sem um fundo branco por baixo, ela viraria preto.
+    context.globalCompositeOperation = 'destination-over';
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    blob = await toBlob(canvas, 'image/jpeg');
+  }
   if (!blob) throw new UnreadableImageError(file.name);
 
   const extension = blob.type === 'image/webp' ? 'webp' : 'jpg';

@@ -3,7 +3,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 const BUCKET = 'project-images';
 const PUBLIC_PREFIX = `/storage/v1/object/public/${BUCKET}/`;
 const LIST_PAGE = 100;
-const ONE_YEAR = '31536000';
+/** Mesmo prazo de minimumCacheTTL no next.config.mjs. */
+const ONE_WEEK = '604800';
 
 const projectFolder = (projectId: string) => `projects/${projectId}`;
 
@@ -28,10 +29,11 @@ export async function uploadImages(
 
   for (const [index, file] of files.entries()) {
     const path = `${projectFolder(projectId)}/${Date.now()}-${index}-${sanitizeFilename(file.name)}`;
-    // O nome inclui timestamp e nunca é reutilizado, então o arquivo pode ficar em cache por um ano.
+    // O nome nunca é reutilizado, então o cache não serve foto trocada. O prazo limita outra coisa: por
+    // quanto tempo o link direto de uma foto excluída ainda pode abrir.
     const { error } = await bucket.upload(path, await file.arrayBuffer(), {
       contentType: file.type || 'application/octet-stream',
-      cacheControl: ONE_YEAR,
+      cacheControl: ONE_WEEK,
     });
     if (error) {
       await removeImages(supabase, urls);

@@ -1,4 +1,4 @@
-const THIRTY_ONE_DAYS = 60 * 60 * 24 * 31;
+const ONE_WEEK = 60 * 60 * 24 * 7;
 
 /** Libera no otimizador de imagens só o storage público do Supabase configurado no ambiente. */
 function storageImages() {
@@ -26,13 +26,17 @@ const nextConfig = {
   poweredByHeader: false,
   // Sem isto, o next dev cria um AGENTS.md na raiz.
   agentRules: false,
+  // Endereço divulgado na versão anterior. Sem sessão, /admin leva à página inicial.
+  async redirects() {
+    return [{ source: '/admin/login', destination: '/admin', permanent: false }];
+  },
   async headers() {
     return [{ source: '/:path*', headers: SECURITY_HEADERS }];
   },
   images: {
     ...storageImages(),
-    // Cada foto enviada tem nome único, então a versão otimizada nunca fica desatualizada.
-    minimumCacheTTL: THIRTY_ONE_DAYS,
+    // Mesmo prazo do upload, em lib/projects/image-storage.ts, onde está o motivo.
+    minimumCacheTTL: ONE_WEEK,
   },
 };
 

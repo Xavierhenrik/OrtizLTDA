@@ -60,8 +60,11 @@ export function ImagePicker({ files, onChange, disabled }: ImagePickerProps) {
   function add(incoming: FileList) {
     if (disabled || incoming.length === 0) return;
     const { files: accepted, stats } = processIncomingImageFiles(incoming);
-    setSummary(formatImportStats(stats));
-    onChange(dedupeImageFiles([...files, ...accepted]));
+    const next = dedupeImageFiles([...files, ...accepted]);
+    const added = next.length - files.length;
+    const repeated = accepted.length - added;
+    setSummary(formatImportStats({ ...stats, accepted: added, duplicates: stats.duplicates + repeated }));
+    onChange(next);
   }
 
   function onInputChange(event: ChangeEvent<HTMLInputElement>) {
