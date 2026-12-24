@@ -80,3 +80,12 @@ test('preferência de acessibilidade continua valendo na visita seguinte', async
   await expect(root).toHaveClass(/high-contrast/);
   await expect(root).toHaveAttribute('style', /--a11y-font-scale: 1\.0625/);
 });
+
+test('página do projeto leva a marca e a foto para o link compartilhado', async ({ page }) => {
+  await page.goto('/projetos/10000000-0000-4000-8000-000000000002');
+  await expect(page).toHaveTitle('Casa de exemplo | Ortiz Ltda');
+  const meta = (property: string) => page.locator(`meta[property="og:${property}"]`);
+  await expect(meta('site_name')).toHaveAttribute('content', 'Ortiz Ltda');
+  await expect(meta('title')).toHaveAttribute('content', 'Casa de exemplo | Ortiz Ltda');
+  await expect(meta('image')).toHaveAttribute('content', /foto-1\.png/);
+});

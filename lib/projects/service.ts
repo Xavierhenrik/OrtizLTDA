@@ -77,14 +77,16 @@ export async function addProjectImages(
       image_urls: [...current.imageUrls, ...uploaded],
     });
   } catch (error) {
-    await removeImages(supabase, uploaded);
+    // Só o conflito garante que nada foi gravado. Numa queda de conexão o banco pode ter confirmado,
+    // e apagar deixaria o projeto com fotos quebradas.
+    if (error instanceof AppError) await removeImages(supabase, uploaded);
     throw error;
   }
 }
 
+/** Pode ser repetida: se a primeira tentativa caiu no meio, a segunda termina a limpeza. */
 export async function deleteProject(supabase: SupabaseClient, id: string): Promise<void> {
-  const { data, error } = await supabase.from('projects').delete().eq('id', id).select('id');
+  const { error } = await supabase.from('projects').delete().eq('id', id);
   if (error) throw error;
-  if (!data?.length) throw new AppError(404, 'Projeto não encontrado.');
   await removeAllProjectImages(supabase, id);
 }

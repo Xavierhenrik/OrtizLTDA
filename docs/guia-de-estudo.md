@@ -7,7 +7,7 @@ flowchart LR
   A["1. Funções e listas"] --> B["2. Tipos"] --> C["3. Assíncrono"] --> D["4. Servidor"] --> E["5. React"] --> F["6. Testes"]
 ```
 
-Antes de começar: `npm ci`, `npm run dev:fake` num terminal e `npm run test:watch` em outro.
+Antes de começar: `npm ci`, `npm run dev:fake` num terminal e `npm run test:watch` em outro. Encerre o `dev:fake` antes de rodar `build:fake` ou `test:e2e`, porque usam a mesma porta.
 
 ## 1. Funções e listas
 
@@ -47,12 +47,12 @@ O código roda numa thread só. `await` não a bloqueia: devolve o controle, e a
 
 ## 4. Servidor
 
-| Leia                                                            | Observe                                                              | No Java                                              |
-| --------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------- |
-| [`http.ts`](../lib/http.ts), `adminRoute`                       | Função que recebe uma função e devolve outra, com segurança em volta | `@PreAuthorize` e `@ControllerAdvice`                |
-| [`service.ts`](../lib/projects/service.ts), `updateIfUnchanged` | Versão no `WHERE`                                                    | `@Version` do JPA                                    |
-| [`service.ts`](../lib/projects/service.ts), `addProjectImages`  | Desfaz o envio se o banco recusar                                    | Transação não alcança o storage, então é compensação |
-| [`queries.ts`](../lib/projects/queries.ts), `getProject`        | `cache` vale por uma requisição                                      | Cache de primeiro nível do Hibernate                 |
+| Leia                                                            | Observe                                                                 | No Java                                              |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------- |
+| [`http.ts`](../lib/http.ts), `adminRoute`                       | Função que recebe uma função e devolve outra, com segurança em volta    | `@PreAuthorize` e `@ControllerAdvice`                |
+| [`service.ts`](../lib/projects/service.ts), `updateIfUnchanged` | Versão no `WHERE`                                                       | `@Version` do JPA                                    |
+| [`service.ts`](../lib/projects/service.ts), `addProjectImages`  | Desfaz o envio só no conflito: em outra falha, o banco pode ter gravado | Transação não alcança o storage, então é compensação |
+| [`queries.ts`](../lib/projects/queries.ts), `getProject`        | `cache` vale por uma requisição                                         | Cache de primeiro nível do Hibernate                 |
 
 **Exercício.** Hoje, se o processo cair entre gravar a foto e registrar a URL, sobra um arquivo sem uso. Desenhe como encontrá-los sem apagar uma foto que está sendo enviada agora.
 
@@ -68,7 +68,7 @@ O código roda numa thread só. `await` não a bloqueia: devolve o controle, e a
 
 `'use client'` no topo marca a fronteira: dali para baixo, o código também vai para o navegador.
 
-**Exercício.** Faça a galeria abrir na foto indicada pelo endereço, como `?foto=3`. Decida onde ler o parâmetro sem que a página deixe de ser estática, e confira na saída do `npm run build`.
+**Exercício.** Faça a galeria abrir na foto indicada pelo endereço, como `?foto=3`. Decida onde ler o parâmetro sem que a página deixe de ser estática, e confira na saída do `npm run build:fake`.
 
 ## 6. Testes
 

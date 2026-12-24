@@ -4,7 +4,7 @@
 
 ## Contexto
 
-O Supabase expõe o Postgres por HTTP, e a chave pública está no JavaScript de qualquer site que o usa. Uma verificação feita só na API pode ser contornada chamando o banco direto.
+O Supabase expõe o Postgres por HTTP, e a chave pública não é tratada como segredo: a versão anterior deste site a enviava ao navegador. Uma verificação feita só na API pode ser contornada chamando o banco direto.
 
 ## Decisão
 

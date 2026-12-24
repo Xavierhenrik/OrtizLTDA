@@ -9,6 +9,7 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "dev:fake": "node scripts/dev-fake.mjs",
+    "build:fake": "node scripts/dev-fake.mjs build",
     "typecheck": "next typegen && tsc --noEmit --incremental false",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

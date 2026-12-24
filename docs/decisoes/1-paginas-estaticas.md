@@ -18,5 +18,6 @@ As páginas públicas são geradas no servidor e guardadas na CDN. Toda escrita 
 ## Consequências
 
 - Se o banco cair, a última versão continua no ar. Por isso `queries.ts` lança erro em vez de devolver lista vazia.
+- A exceção é logo após uma escrita: a página antiga foi descartada, e a visita seguinte depende do banco. Em troca, quem salva vê a mudança na primeira visita.
 - O build depende do banco: com o Supabase pausado, o deploy falha.
 - Uma rota de escrita nova precisa lembrar de renovar as páginas.

@@ -114,6 +114,52 @@ test('Esc durante o envio não fecha o formulário', async ({ page }) => {
   await expect(form(page)).toBeHidden();
 });
 
+test('resposta perdida não deixa salvar de novo às cegas', async ({ page }) => {
+  await login(page);
+  await page.getByRole('button', { name: 'Novo projeto' }).click();
+  await form(page).getByLabel('Título').fill('Deck');
+  await form(page).getByLabel('Descrição').fill('Deck.');
+
+  await page.route('**/api/projects', async (route) => {
+    await route.fetch();
+    await route.abort('connectionreset');
+  });
+  await form(page).getByRole('button', { name: 'Salvar' }).click();
+  await expect(form(page).getByRole('alert')).toContainText('A conexão caiu');
+  await expect(form(page).getByRole('button', { name: 'Salvar' })).toBeDisabled();
+
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.keyboard.press('Escape');
+  await expect(card(page, 'Deck')).toHaveCount(1);
+});
+
+test('sem internet, o formulário continua aberto com o que foi digitado', async ({ page, context }) => {
+  await login(page);
+  await page.getByRole('button', { name: 'Novo projeto' }).click();
+  await form(page).getByLabel('Título').fill('Deck');
+  await form(page).getByLabel('Descrição').fill('Texto longo que não pode se perder.');
+
+  await context.setOffline(true);
+  await form(page).getByRole('button', { name: 'Salvar' }).click();
+  await expect(form(page).getByRole('alert')).toContainText('A conexão caiu');
+  // Tempo para uma navegação indevida aparecer.
+  await page.waitForTimeout(500);
+  await expect(form(page).getByLabel('Descrição')).toHaveValue('Texto longo que não pode se perder.');
+});
+
+test('foto ilegível é apontada e pode ser removida de uma vez', async ({ page }) => {
+  await login(page);
+  await card(page, 'Casa de exemplo').getByRole('button', { name: 'Editar' }).click();
+  const broken = { name: 'foto.heic', mimeType: 'image/heic', buffer: Buffer.from('ilegível') };
+  await page.locator('#images').setInputFiles([photo('boa.png'), broken]);
+  await form(page).getByRole('button', { name: 'Salvar' }).click();
+  await expect(form(page).getByRole('alert')).toContainText('foto.heic');
+
+  await form(page).getByRole('button', { name: 'Remover as que não puderam ser lidas' }).click();
+  await form(page).getByRole('button', { name: 'Salvar' }).click();
+  await expect(form(page).getByText('4/4')).toBeVisible();
+});
+
 test('pergunta antes de descartar o que não foi salvo', async ({ page }) => {
   await login(page);
   await card(page, 'Casa de exemplo').getByRole('button', { name: 'Editar' }).click();
@@ -138,7 +184,7 @@ test('segunda aba desatualizada não sobrescreve a primeira', async ({ page, con
     await card(tab, 'Casa de exemplo').getByRole('button', { name: 'Editar' }).click();
   }
 
-  await form(page).getByRole('button', { name: 'Remover imagem 1' }).click();
+  await page.locator('#images').setInputFiles(photo('nova.png'));
   await form(page).getByRole('button', { name: 'Salvar' }).click();
   await expect(form(page).getByText('Projeto salvo.')).toBeVisible();
 
@@ -147,7 +193,7 @@ test('segunda aba desatualizada não sobrescreve a primeira', async ({ page, con
   await expect(form(other).getByRole('alert')).toContainText('outra aba');
 
   const house = (await control('state')).projects.find(({ title }) => title === 'Casa de exemplo')!;
-  expect(house.image_urls).toHaveLength(2);
+  expect(house.image_urls).toHaveLength(4);
 });
 
 test('sair encerra a sessão, e o cookie não é legível por scripts', async ({ page, context }) => {
@@ -177,7 +223,7 @@ test('API responde ao erro de quem chama sem virar 500', async ({ page }) => {
   expect((await invalid.json()).message).toContain('Título');
   expect((await page.request.delete('/api/projects/nao-existe')).status()).toBe(400);
   expect((await page.request.delete('/api/projects/99999999-0000-4000-8000-000000000000')).status()).toBe(
-    404
+    204
   );
 });
 

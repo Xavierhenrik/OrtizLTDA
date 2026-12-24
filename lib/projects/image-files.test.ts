@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupFilesByFolder, processIncomingImageFiles } from './image-files';
+import { formatImportStats, groupFilesByFolder, processIncomingImageFiles } from './image-files';
 
 function fileOf(path: string, type = 'image/jpeg') {
   const file = new File(['x'], path.split('/').pop()!, { type });
@@ -40,4 +40,10 @@ describe('processIncomingImageFiles', () => {
 it('groupFilesByFolder usa a pasta de topo e agrupa soltos na raiz', () => {
   const groups = groupFilesByFolder([fileOf('obra/dia1/a.jpg'), fileOf('b.jpg')]);
   expect([...groups.keys()]).toEqual(['obra', '']);
+});
+
+it('formatImportStats distingue pasta repetida de pasta sem imagens', () => {
+  const none = { total: 2, accepted: 0, ignored: 0, duplicates: 0, folderCount: 0 };
+  expect(formatImportStats({ ...none, duplicates: 2 })).toBe('Nenhuma imagem nova (2 duplicados)');
+  expect(formatImportStats({ ...none, ignored: 2 })).toBe('Nenhuma imagem válida encontrada (2 ignorados)');
 });

@@ -8,6 +8,7 @@ import { Icon } from '@/components/icon';
 import { Modal } from '@/components/modal';
 import {
   PartialUploadError,
+  UncertainResultError,
   createProject,
   updateProject,
   uploadImages,
@@ -21,7 +22,8 @@ import type { CreateProjectInput } from '@/lib/projects/schema';
 type ProjectFormModalProps = {
   project: Project | null;
   onClose: () => void;
-  onSaved: () => void;
+  /** Sem projeto quando não se sabe o que foi gravado. */
+  onSaved: (project?: Project) => void;
 };
 
 type Fields = { title: string; description: string; category: string };
@@ -33,17 +35,18 @@ const fieldsOf = (project: Project | null): Fields => ({
 });
 
 /** Uma por vez: decodificar várias fotos de câmera juntas esgota a memória do navegador. */
-async function compressAll(files: File[]): Promise<File[]> {
+async function compressAll(files: File[]) {
   const compressed: File[] = [];
-  for (const file of files) compressed.push(await compressImage(file));
-  return compressed;
-}
-
-function messageOf(error: unknown): string {
-  if (error instanceof UnreadableImageError) {
-    return `O navegador não conseguiu ler ${error.fileName}. Converta para JPG ou PNG, ou remova para salvar.`;
+  const unreadable: File[] = [];
+  for (const file of files) {
+    try {
+      compressed.push(await compressImage(file));
+    } catch (error) {
+      if (!(error instanceof UnreadableImageError)) throw error;
+      unreadable.push(file);
+    }
   }
-  return error instanceof Error ? error.message : 'Erro ao salvar projeto.';
+  return { compressed, unreadable };
 }
 
 export function ProjectFormModal({ project, onClose, onSaved }: ProjectFormModalProps) {
@@ -55,6 +58,9 @@ export function ProjectFormModal({ project, onClose, onSaved }: ProjectFormModal
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved'>('idle');
   const [progress, setProgress] = useState<UploadProgress | null>(null);
   const [error, setError] = useState('');
+  const [unreadable, setUnreadable] = useState<File[]>([]);
+  /** Salvar de novo sem saber o que foi gravado poderia duplicar o projeto ou as fotos. */
+  const [mustReopen, setMustReopen] = useState(false);
 
   const isSaving = status === 'saving';
   const isDirty =
@@ -65,6 +71,8 @@ export function ProjectFormModal({ project, onClose, onSaved }: ProjectFormModal
     if (isSaving) return;
     if (isDirty && !window.confirm('Descartar as alterações que não foram salvas?')) return;
     onClose();
+    // Só agora: sem rede, atualizar a página com o formulário aberto perderia o que foi digitado.
+    if (mustReopen) onSaved();
   }
 
   function edit(change: Partial<Fields>) {
@@ -81,10 +89,16 @@ export function ProjectFormModal({ project, onClose, onSaved }: ProjectFormModal
     event.preventDefault();
     setStatus('saving');
     setError('');
+    setUnreadable([]);
 
     try {
       // Antes de gravar: uma foto ilegível não deve deixar um projeto pela metade.
-      const files = await compressAll(pendingFiles);
+      const { compressed: files, unreadable } = await compressAll(pendingFiles);
+      if (unreadable.length > 0) {
+        setUnreadable(unreadable);
+        setStatus('idle');
+        return;
+      }
 
       // A API valida de novo; aqui o <select> já restringe a categoria.
       const input = fields as CreateProjectInput;
@@ -96,13 +110,15 @@ export function ProjectFormModal({ project, onClose, onSaved }: ProjectFormModal
       accept(current);
       setFields(fieldsOf(current));
 
+      let latest = current;
       if (files.length > 0) {
         setProgress({ completed: 0, total: files.length });
-        accept(await uploadImages(current, files, setProgress));
+        latest = await uploadImages(current, files, setProgress);
+        accept(latest);
         setPendingFiles([]);
       }
       setStatus('saved');
-      onSaved();
+      onSaved(latest);
     } catch (cause) {
       if (cause instanceof PartialUploadError) {
         accept(cause.project);
@@ -110,9 +126,10 @@ export function ProjectFormModal({ project, onClose, onSaved }: ProjectFormModal
         setError(
           `O projeto foi salvo, mas faltam imagens. ${cause.message} Clique em Salvar para enviar o restante.`
         );
-        onSaved();
+        onSaved(cause.project);
       } else {
-        setError(messageOf(cause));
+        setError(cause instanceof Error ? cause.message : 'Erro ao salvar projeto.');
+        setMustReopen(cause instanceof UncertainResultError);
       }
       setStatus('idle');
     } finally {
@@ -206,6 +223,24 @@ export function ProjectFormModal({ project, onClose, onSaved }: ProjectFormModal
             {error}
           </p>
         ) : null}
+        {unreadable.length > 0 ? (
+          <div className="admin-error-banner admin-error-banner--modal" role="alert">
+            <p>
+              O navegador não conseguiu ler {unreadable.map((file) => file.name).join(', ')}. Converta para
+              JPG ou PNG, ou remova para salvar.
+            </p>
+            <button
+              type="button"
+              className="btn-ortiz-outline"
+              onClick={() => {
+                setPendingFiles((files) => files.filter((file) => !unreadable.includes(file)));
+                setUnreadable([]);
+              }}
+            >
+              Remover as que não puderam ser lidas
+            </button>
+          </div>
+        ) : null}
         <div className="modal-footer">
           <p className="admin-save-status" role="status">
             {progress ? `Enviando imagens ${progress.completed}/${progress.total}` : null}
@@ -222,7 +257,7 @@ export function ProjectFormModal({ project, onClose, onSaved }: ProjectFormModal
           <button
             type="submit"
             className="btn-ortiz-primary btn-ortiz-static btn-modal-save"
-            disabled={isSaving}
+            disabled={isSaving || mustReopen}
           >
             <Icon icon={isSaving ? faSpinner : faFloppyDisk} spin={isSaving} />{' '}
             {isSaving ? 'Salvando…' : 'Salvar'}

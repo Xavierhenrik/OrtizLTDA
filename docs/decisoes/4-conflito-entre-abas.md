@@ -18,4 +18,4 @@ Concorrência otimista. O formulário devolve o `updated_at` que carregou, e o `
 ## Consequências
 
 - Quem recebe o aviso precisa recarregar e refazer a edição. Não há mesclagem automática.
-- `updated_at` é tratado como texto. Convertê-lo para `Date` cortaria os microssegundos do Postgres, e a comparação falharia sempre.
+- `updated_at` é tratado como texto. Convertê-lo para `Date` cortaria os microssegundos que o `now()` do Postgres grava na criação, e a primeira edição de cada projeto daria conflito falso.
