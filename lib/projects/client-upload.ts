@@ -13,10 +13,6 @@ export type BatchUploadProgress = {
   batchTotal: number;
 };
 
-export function findOversizedFiles(files: File[], maxBytes = MAX_BATCH_BYTES): File[] {
-  return files.filter((file) => file.size > maxBytes);
-}
-
 /** Agrupa mantendo a ordem, sem passar da quantidade nem do total de bytes por lote. */
 export function batchFiles(
   files: File[],

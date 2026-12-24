@@ -1,30 +1,27 @@
-import nextEnv from '@next/env';
+const THIRTY_ONE_DAYS = 60 * 60 * 24 * 31;
 
-const { loadEnvConfig } = nextEnv;
-loadEnvConfig(process.cwd());
-
-function supabaseImageRemotePatterns() {
+/** Libera no otimizador de imagens só o storage público do Supabase configurado no ambiente. */
+function storageImagePattern() {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!base) return [];
-  try {
-    const host = new URL(base).hostname;
-    return [
-      {
-        protocol: 'https',
-        hostname: host,
-        pathname: '/storage/v1/object/public/**',
-      },
-    ];
-  } catch {
-    return [];
-  }
+  const { protocol, hostname, port } = new URL(base);
+  return [
+    {
+      protocol: protocol.replace(':', ''),
+      hostname,
+      port,
+      pathname: '/storage/v1/object/public/**',
+    },
+  ];
 }
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    remotePatterns: supabaseImageRemotePatterns(),
+    remotePatterns: storageImagePattern(),
+    // Cada foto enviada tem nome único, então a versão otimizada nunca fica desatualizada.
+    minimumCacheTTL: THIRTY_ONE_DAYS,
   },
 };
 

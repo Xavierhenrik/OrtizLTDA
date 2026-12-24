@@ -5,23 +5,52 @@ test.beforeEach(() => fetch('http://127.0.0.1:54321/__test/reset'));
 test('visitante abre um projeto e percorre as fotos', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Ver Projetos' }).click();
-  await page.getByRole('button', { name: 'Ver detalhes do projeto: Casa de exemplo' }).click();
+  await page.getByRole('link', { name: /Casa de exemplo/ }).click();
+  await expect(page).toHaveURL(/\/projetos\/10000000-/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Casa de exemplo');
 
-  const photo = page.getByRole('img', { name: /Casa de exemplo/ });
-  await expect(photo).toHaveAttribute('src', /foto-1/);
-  await page.getByRole('button', { name: 'Próxima imagem' }).click();
-  await expect(photo).toHaveAttribute('src', /foto-2/);
+  await expect(page.getByRole('img', { name: 'Casa de exemplo, foto 1 de 3' })).toBeVisible();
+  await page.getByRole('button', { name: 'Próxima foto' }).click();
+  await expect(page.getByText('Foto 2 de 3')).toBeVisible();
+
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('img', { name: 'Casa de exemplo, foto 3 de 3' })).toBeVisible();
+});
+
+test('a próxima foto já está baixada antes do clique', async ({ page }) => {
+  await page.goto('/projetos/10000000-0000-4000-8000-000000000002');
+  const next = page.locator('.galeria-foto[src*="foto-2"]');
+  await expect.poll(() => next.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+});
+
+test('projetos e fotos chegam no HTML, sem depender de JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/projetos');
+  await expect(page.getByRole('heading', { name: 'Casa de exemplo' })).toBeVisible();
+  await expect(page.locator('.projeto-card__img').first()).toBeVisible();
+  await context.close();
 });
 
 test('descrição aparece inteira no celular', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto('/projetos');
-  await page.getByRole('button', { name: 'Ver detalhes do projeto: Casa de exemplo' }).click();
+  await page.goto('/projetos/10000000-0000-4000-8000-000000000002');
+  const description = page.locator('.projeto-detalhe-descricao');
+  await expect(description).toBeVisible();
+  expect(await description.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+});
 
-  const column = page.locator('.projetos-modal-col--info');
-  await expect(column).toBeVisible();
-  expect(await column.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+test('endereço inexistente mostra a página 404 do site', async ({ page }) => {
+  for (const path of ['/projetos/nao-existe', '/projetos/99999999-0000-4000-8000-000000000000', '/nada']) {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole('heading', { name: 'Página não encontrada' })).toBeVisible();
+  }
+});
 
-  await page.locator('.projetos-modal-inner').evaluate((el) => el.scrollTo(0, el.scrollHeight));
-  await expect(page.getByRole('button', { name: 'Fechar detalhes do projeto' })).toBeInViewport();
+test('sitemap lista os projetos', async ({ request }) => {
+  const xml = await (await request.get('/sitemap.xml')).text();
+  expect(xml).toContain('/projetos/10000000-0000-4000-8000-000000000001');
+  expect(await (await request.get('/robots.txt')).text()).toContain('sitemap.xml');
 });

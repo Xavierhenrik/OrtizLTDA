@@ -326,3 +326,29 @@ html.high-contrast .projeto-card {
   border: 2px solid #ffffff !important;
   background: #000000 !important;
 }
+
+.icon {
+  display: inline-block;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+.icon--spin {
+  animation: icon-spin 1s linear infinite;
+}
+
+@keyframes icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

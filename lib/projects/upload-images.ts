@@ -17,6 +17,8 @@ export async function uploadProjectImageFiles(
     const storagePath = `projects/${projectId}/${name}`;
     const { error: upErr } = await supabase.storage.from(PROJECT_IMAGES_BUCKET).upload(storagePath, buf, {
       contentType: file.type || 'application/octet-stream',
+      // O nome inclui timestamp e nunca é reutilizado, então o arquivo pode ficar em cache por um ano.
+      cacheControl: '31536000',
       upsert: false,
     });
 

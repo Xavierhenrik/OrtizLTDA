@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidateProjectPages } from '@/lib/projects/revalidate';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { getAdminUser } from '@/lib/auth-admin';
 import { extractProjectImageFiles } from '@/lib/projects/form-parse';
@@ -59,6 +60,7 @@ export async function POST(request: Request, { params }: Ctx) {
       return NextResponse.json({ message: 'Erro ao atualizar projeto' }, { status: 500 });
     }
 
+    revalidateProjectPages(id);
     return NextResponse.json({ imageUrls, uploadedUrls });
   } catch (e) {
     console.error(e);

@@ -55,12 +55,20 @@ test('cria, edita e exclui um projeto com as imagens', async ({ page }) => {
   const created = (await control('state')).projects.find((project) => project.title === 'Deck novo')!;
   expect(created.image_urls).toHaveLength(1);
   const folder = `projects/${created.id}/`;
-  expect((await control('state')).files.filter((file) => file.startsWith(folder))).toHaveLength(1);
+  const files = (await control('state')).files.filter((file) => file.startsWith(folder));
+  expect(files).toEqual([expect.stringMatching(/\.webp$/)]);
+
+  // As páginas públicas são estáticas: precisam refletir a escrita sem novo deploy.
+  const publicPage = await page.context().newPage();
+  await publicPage.goto('/projetos');
+  await expect(publicPage.getByRole('heading', { name: 'Deck novo' })).toBeVisible();
+  expect((await publicPage.goto(`/projetos/${created.id}`))?.status()).toBe(200);
 
   await card(page, 'Deck novo').getByRole('button', { name: 'Excluir' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Excluir' }).click();
   await expect(card(page, 'Deck novo')).toHaveCount(0);
   expect((await control('state')).files.filter((file) => file.startsWith(folder))).toEqual([]);
+  expect((await publicPage.goto(`/projetos/${created.id}`))?.status()).toBe(404);
 });
 
 test('falha no envio não duplica o projeto ao salvar de novo', async ({ page }) => {
