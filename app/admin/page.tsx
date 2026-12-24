@@ -7,7 +7,7 @@ import { createServerSupabase } from '@/lib/supabase/server';
 
 export default async function AdminPage() {
   // Lê com a sessão do admin, e não com o cliente público, para nunca receber lista em cache.
-  const supabase = createServerSupabase();
+  const supabase = await createServerSupabase();
   const { isAdmin } = await getAdminUser(supabase);
   if (!isAdmin) redirect('/');
 

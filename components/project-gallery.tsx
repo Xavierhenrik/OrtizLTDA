@@ -40,8 +40,8 @@ export function ProjectGallery({ title, imageUrls }: ProjectGalleryProps) {
               aria-hidden={!isCurrent}
               fill
               sizes={SIZES}
-              priority={position === 0}
-              loading={position === 0 ? undefined : 'eager'}
+              loading="eager"
+              fetchPriority={isCurrent ? 'high' : 'low'}
               className={isCurrent ? 'galeria-foto galeria-foto--atual' : 'galeria-foto'}
             />
           );

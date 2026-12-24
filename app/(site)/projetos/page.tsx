@@ -34,7 +34,7 @@ export default async function ProjetosPage() {
                 height={200}
                 className="projeto-card__img"
                 sizes="(max-width: 480px) 100vw, 320px"
-                priority={position < COVERS_ABOVE_FOLD}
+                preload={position < COVERS_ABOVE_FOLD}
               />
             ) : (
               <div className="projeto-card__noimg" aria-hidden />

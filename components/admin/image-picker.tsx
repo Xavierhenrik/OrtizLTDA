@@ -104,7 +104,6 @@ export function ImagePicker({ files, onChange, disabled }: ImagePickerProps) {
           ref={folderInputRef}
           type="file"
           multiple
-          // @ts-expect-error webkitdirectory não faz parte dos tipos do React
           webkitdirectory=""
           tabIndex={-1}
           className="admin-file-input"

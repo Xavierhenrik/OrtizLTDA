@@ -26,3 +26,6 @@ playwright-report/
 # Vercel e TypeScript
 .vercel/
 *.tsbuildinfo
+
+# gerado pelo Next, muda entre dev e build
+next-env.d.ts

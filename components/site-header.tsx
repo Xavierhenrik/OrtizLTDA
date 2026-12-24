@@ -44,7 +44,7 @@ export function SiteHeader() {
                 width={1024}
                 height={504}
                 sizes="240px"
-                priority
+                preload
                 className="logo-img"
               />
             </span>

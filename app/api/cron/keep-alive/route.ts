@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const supabase = createServerSupabase();
+    const supabase = await createServerSupabase();
     const { error } = await supabase.from('projects').select('id').limit(1);
 
     if (error) {
