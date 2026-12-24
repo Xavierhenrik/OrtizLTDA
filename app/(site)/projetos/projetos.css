@@ -326,6 +326,24 @@ main.projetos-shell.projetos-shell--visible {
   .projetos-modal-body {
     grid-template-columns: 1fr;
     gap: 1.25rem;
+    height: auto;
+    min-height: 0;
+  }
+
+  .projetos-modal-col--info {
+    max-width: none;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* O painel inteiro rola no celular, então o botão precisa acompanhar. */
+  .projetos-modal-close {
+    position: sticky;
+    top: 0;
+    right: auto;
+    display: block;
+    margin-left: auto;
+    margin-bottom: -2.5rem;
   }
 
   .projetos-modal-col--gallery {
