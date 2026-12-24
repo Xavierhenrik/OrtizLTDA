@@ -1,12 +1,14 @@
 'use client';
 
-import { FormEvent, useId, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useId, useState, type FormEvent } from 'react';
 
 type AdminLoginFormProps = {
   onSuccess?: () => void;
 };
 
 export function AdminLoginForm({ onSuccess }: AdminLoginFormProps) {
+  const router = useRouter();
   const [errorMessage, setErrorMessage] = useState('');
   const baseId = useId();
   const emailId = `${baseId}-email`;
@@ -32,7 +34,7 @@ export function AdminLoginForm({ onSuccess }: AdminLoginFormProps) {
 
       if (response.ok) {
         onSuccess?.();
-        window.location.href = '/admin';
+        router.push('/admin');
       } else {
         setErrorMessage(data.message ?? 'Erro ao entrar');
       }

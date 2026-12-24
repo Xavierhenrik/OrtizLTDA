@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     const invalid = new AppError(401, 'Email ou senha inválidos');
     if (!credentials.success) throw invalid;
 
-    const supabase = createServerSupabase();
+    const supabase = await createServerSupabase();
     const { error } = await supabase.auth.signInWithPassword(credentials.data);
     if (error) throw invalid;
 

@@ -68,3 +68,15 @@ test('voltar do projeto devolve a lista na mesma posição', async ({ page }) =>
   await page.goBack();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(position - 2);
 });
+
+test('preferência de acessibilidade continua valendo na visita seguinte', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Abrir opções de acessibilidade' }).click();
+  await page.getByRole('button', { name: 'Alto contraste' }).click();
+  await page.getByRole('button', { name: 'Aumentar fonte' }).click();
+
+  await page.goto('/projetos');
+  const root = page.locator('html');
+  await expect(root).toHaveClass(/high-contrast/);
+  await expect(root).toHaveAttribute('style', /--a11y-font-scale: 1\.0625/);
+});

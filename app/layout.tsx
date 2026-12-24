@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { AccessibilityToolbar } from '@/components/accessibility-toolbar';
 import { VlibrasWidget } from '@/components/vlibras-widget';
-import { AccessibilityProvider } from '@/lib/accessibility-context';
 import { SITE } from '@/lib/site';
 import { Inter, Montserrat } from 'next/font/google';
 import './globals.css';
@@ -46,10 +45,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className={`${inter.variable} ${montserrat.variable}`}>
       <body>
-        <AccessibilityProvider>
-          {children}
-          <AccessibilityToolbar />
-        </AccessibilityProvider>
+        {children}
+        <AccessibilityToolbar />
         <VlibrasWidget />
       </body>
     </html>

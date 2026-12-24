@@ -26,7 +26,7 @@ export async function readJson(request: Request): Promise<unknown> {
   }
 }
 
-type RouteContext<Params> = { params: Params };
+type RouteContext<Params> = { params: Promise<Params> };
 type AdminHandler<Params> = (
   request: Request,
   context: { params: Params; supabase: SupabaseClient }
@@ -36,11 +36,11 @@ type AdminHandler<Params> = (
 export function adminRoute<Params = Record<string, never>>(handler: AdminHandler<Params>) {
   return async (request: Request, { params }: RouteContext<Params>) => {
     try {
-      const supabase = createServerSupabase();
+      const supabase = await createServerSupabase();
       const { user, isAdmin } = await getAdminUser(supabase);
       if (!user) throw new AppError(401, 'Sua sessão expirou. Entre de novo.');
       if (!isAdmin) throw new AppError(403, 'Acesso negado.');
-      return await handler(request, { params, supabase });
+      return await handler(request, { params: await params, supabase });
     } catch (error) {
       return errorResponse(error);
     }

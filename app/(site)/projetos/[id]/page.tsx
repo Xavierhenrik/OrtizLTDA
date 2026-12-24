@@ -5,7 +5,7 @@ import { ProjectGallery } from '@/components/project-gallery';
 import { categoryLabel } from '@/lib/projects/categories';
 import { getProject, listProjects } from '@/lib/projects/queries';
 
-type Props = { params: { id: string } };
+type Props = { params: Promise<{ id: string }> };
 
 export const revalidate = 86400;
 
@@ -14,7 +14,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const project = await getProject(params.id);
+  const project = await getProject((await params).id);
   if (!project) return { title: 'Projeto não encontrado' };
 
   const description = project.description.replace(/\s+/g, ' ').trim().slice(0, 160);
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProjetoPage({ params }: Props) {
-  const project = await getProject(params.id);
+  const project = await getProject((await params).id);
   if (!project) notFound();
 
   return (
