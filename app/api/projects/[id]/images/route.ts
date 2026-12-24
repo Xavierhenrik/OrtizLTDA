@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { getAdminUser } from '@/lib/auth-admin';
 import { extractProjectImageFiles } from '@/lib/projects/form-parse';
-import { uploadProjectImageFiles } from '@/lib/projects/upload-images';
+import { removeProjectImagesByUrl, uploadProjectImageFiles } from '@/lib/projects/upload-images';
 
 export const runtime = 'nodejs';
 
@@ -55,6 +55,7 @@ export async function POST(request: Request, { params }: Ctx) {
 
     if (updateErr) {
       console.error(updateErr);
+      await removeProjectImagesByUrl(supabase, uploadedUrls);
       return NextResponse.json({ message: 'Erro ao atualizar projeto' }, { status: 500 });
     }
 
