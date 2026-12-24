@@ -12,9 +12,10 @@ body {
   /* Padrão: foto + scrim na MESMA declaração background-image (evita “furo” entre seções). */
   background-color: #161616;
   background-image:
-    linear-gradient(var(--color-site-photo-scrim), var(--color-site-photo-scrim)),
-    url('hero-real.jpg');
-  background-position: center top, center top;
+    linear-gradient(var(--color-site-photo-scrim), var(--color-site-photo-scrim)), url('hero-real.jpg');
+  background-position:
+    center top,
+    center top;
   background-size: cover, cover;
   background-repeat: no-repeat, no-repeat;
   background-attachment: fixed, fixed;
@@ -643,7 +644,9 @@ footer {
 @media (max-width: 900px) {
   body {
     background-attachment: scroll, scroll;
-    background-position: center center, center center;
+    background-position:
+      center center,
+      center center;
   }
 
   .hero {

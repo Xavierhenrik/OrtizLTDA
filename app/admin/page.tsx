@@ -5,15 +5,7 @@ import { useRestoreFocusWhenClosed } from '@/hooks/use-restore-focus-when-closed
 import { useShellReveal } from '@/hooks/use-shell-reveal';
 import { useFocusTrap } from '@/lib/use-focus-trap';
 import Image from 'next/image';
-import {
-  ChangeEvent,
-  DragEvent,
-  FormEvent,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { ChangeEvent, DragEvent, FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import {
   getFileRelativePath,
   groupFilesByFolder,
@@ -133,13 +125,7 @@ function PendingImagePreview({
   );
 }
 
-function PendingImagesList({
-  items,
-  onRemove,
-}: {
-  items: PendingImage[];
-  onRemove: (id: string) => void;
-}) {
+function PendingImagesList({ items, onRemove }: { items: PendingImage[]; onRemove: (id: string) => void }) {
   const files = items.map((p) => p.file);
   const fileGroups = groupFilesByFolder(files);
   const isFlat = fileGroups.size === 1 && fileGroups.has('');
@@ -175,9 +161,7 @@ function PendingImagesList({
     <>
       {folders.map((folder) => {
         const groupFiles = fileGroups.get(folder)!;
-        const groupItems = groupFiles.map(
-          (f) => lookup.get(`${getFileRelativePath(f)}\0${f.size}`)!
-        );
+        const groupItems = groupFiles.map((f) => lookup.get(`${getFileRelativePath(f)}\0${f.size}`)!);
         const visible = groupItems.slice(0, PENDING_PREVIEW_LIMIT);
         const remaining = groupItems.length - visible.length;
 
@@ -187,9 +171,7 @@ function PendingImagesList({
             <ul className="admin-pending-attachments" aria-live="polite">
               {visible.map((item) => renderItem(item))}
             </ul>
-            {remaining > 0 ? (
-              <p className="admin-pending-more">e mais {remaining} imagens</p>
-            ) : null}
+            {remaining > 0 ? <p className="admin-pending-more">e mais {remaining} imagens</p> : null}
           </div>
         );
       })}
@@ -297,33 +279,36 @@ export default function AdminDashboardPage() {
     setSaveError('');
   }, [isSaving]);
 
-  const openModal = useCallback((project?: ProjectApi) => {
-    if (isSaving) return;
-    setSaveError('');
-    setImportStats(null);
-    if (project) {
-      setModalTitle('Editar Projeto');
-      setCurrentProjectId(project._id);
-      setTitle(project.title);
-      setDescription(project.description);
-      setCategory(project.category);
-      setKeptImageUrls(project.imageUrls?.length ? [...project.imageUrls] : []);
-    } else {
-      setModalTitle('Novo Projeto');
-      setCurrentProjectId(null);
-      setTitle('');
-      setDescription('');
-      setCategory('residencial');
-      setKeptImageUrls([]);
-    }
-    setPendingImages([]);
-    setEnteringImageUrls([]);
-    if (enterAnimTimerRef.current) {
-      clearTimeout(enterAnimTimerRef.current);
-      enterAnimTimerRef.current = null;
-    }
-    setModalOpen(true);
-  }, [isSaving]);
+  const openModal = useCallback(
+    (project?: ProjectApi) => {
+      if (isSaving) return;
+      setSaveError('');
+      setImportStats(null);
+      if (project) {
+        setModalTitle('Editar Projeto');
+        setCurrentProjectId(project._id);
+        setTitle(project.title);
+        setDescription(project.description);
+        setCategory(project.category);
+        setKeptImageUrls(project.imageUrls?.length ? [...project.imageUrls] : []);
+      } else {
+        setModalTitle('Novo Projeto');
+        setCurrentProjectId(null);
+        setTitle('');
+        setDescription('');
+        setCategory('residencial');
+        setKeptImageUrls([]);
+      }
+      setPendingImages([]);
+      setEnteringImageUrls([]);
+      if (enterAnimTimerRef.current) {
+        clearTimeout(enterAnimTimerRef.current);
+        enterAnimTimerRef.current = null;
+      }
+      setModalOpen(true);
+    },
+    [isSaving]
+  );
 
   const loadProjects = useCallback(async () => {
     try {
@@ -399,9 +384,7 @@ export default function AdminDashboardPage() {
     if (!files.length) return;
 
     setPendingImages((prev) => {
-      const existingKeys = new Set(
-        prev.map((p) => `${getFileRelativePath(p.file)}\0${p.file.size}`)
-      );
+      const existingKeys = new Set(prev.map((p) => `${getFileRelativePath(p.file)}\0${p.file.size}`));
       const next = [...prev];
       files.forEach((file, i) => {
         const relativePath = getFileRelativePath(file);
@@ -476,7 +459,9 @@ export default function AdminDashboardPage() {
     const oversized = findOversizedFiles(pendingFiles);
     if (oversized.length > 0) {
       const limitMb = MAX_BATCH_BYTES / 1024 / 1024;
-      setSaveError(`Acima de ${limitMb} MB: ${oversized.map((f) => f.name).join(', ')}. Reduza ou remova para salvar.`);
+      setSaveError(
+        `Acima de ${limitMb} MB: ${oversized.map((f) => f.name).join(', ')}. Reduza ou remova para salvar.`
+      );
       return;
     }
 
@@ -650,11 +635,7 @@ export default function AdminDashboardPage() {
                 <h3 className="project-title">{project.title}</h3>
                 <div className="project-category">{project.category}</div>
                 <div className="project-actions">
-                  <button
-                    type="button"
-                    className="btn-ortiz-success"
-                    onClick={() => openModal(project)}
-                  >
+                  <button type="button" className="btn-ortiz-success" onClick={() => openModal(project)}>
                     <i className="fas fa-edit" aria-hidden /> Editar
                   </button>
                   <button
@@ -696,8 +677,8 @@ export default function AdminDashboardPage() {
               Excluir projeto?
             </h2>
             <p id="admin-confirm-delete-desc" className="admin-confirm-text">
-              O projeto <strong>{pendingDelete.title}</strong> será removido permanentemente, incluindo as imagens
-              no armazenamento. Esta ação não pode ser desfeita.
+              O projeto <strong>{pendingDelete.title}</strong> será removido permanentemente, incluindo as
+              imagens no armazenamento. Esta ação não pode ser desfeita.
             </p>
             {deleteError ? (
               <p className="admin-error-banner" role="alert">
@@ -716,7 +697,11 @@ export default function AdminDashboardPage() {
               >
                 Cancelar
               </button>
-              <button type="button" className="btn-ortiz-danger admin-confirm-delete-btn" onClick={executeDeleteProject}>
+              <button
+                type="button"
+                className="btn-ortiz-danger admin-confirm-delete-btn"
+                onClick={executeDeleteProject}
+              >
                 <i className="fas fa-trash" aria-hidden /> Excluir
               </button>
             </div>
@@ -735,7 +720,13 @@ export default function AdminDashboardPage() {
         <div className="admin-modal-inner">
           <div className="modal-header">
             <h2 id="admin-project-modal-title">{modalTitle}</h2>
-            <button type="button" className="close-btn" onClick={closeModal} aria-label="Fechar" disabled={isSaving}>
+            <button
+              type="button"
+              className="close-btn"
+              onClick={closeModal}
+              aria-label="Fechar"
+              disabled={isSaving}
+            >
               &times;
             </button>
           </div>
@@ -757,7 +748,12 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="form-group form-group--last-field">
                   <label htmlFor="category">Categoria</label>
-                  <select id="category" value={category} onChange={(e) => setCategory(e.target.value)} required>
+                  <select
+                    id="category"
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    required
+                  >
                     <option value="residencial">Residencial</option>
                     <option value="comercial">Comercial</option>
                     <option value="industrial">Industrial</option>
@@ -827,8 +823,8 @@ export default function AdminDashboardPage() {
                     </div>
                     <p className="admin-dropzone-title">Adicionar imagens</p>
                     <p className="admin-dropzone-text">
-                      Arraste arquivos aqui ou use os botões para enviar <strong>várias imagens</strong> ou uma
-                      pasta inteira de uma vez.
+                      Arraste arquivos aqui ou use os botões para enviar <strong>várias imagens</strong> ou
+                      uma pasta inteira de uma vez.
                     </p>
                     <div className="admin-dropzone-actions">
                       <button

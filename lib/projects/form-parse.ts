@@ -9,12 +9,12 @@ export function extractProjectFormFields(formData: FormData) {
 export function extractProjectImageFiles(formData: FormData): File[] {
   return formData
     .getAll('images')
-    .filter((f): f is File => typeof f === 'object' && f !== null && 'arrayBuffer' in f && (f as File).size > 0);
+    .filter(
+      (f): f is File => typeof f === 'object' && f !== null && 'arrayBuffer' in f && (f as File).size > 0
+    );
 }
 
-export function parseKeepImageUrls(
-  formData: FormData
-): { ok: true; urls: string[] } | { ok: false } {
+export function parseKeepImageUrls(formData: FormData): { ok: true; urls: string[] } | { ok: false } {
   try {
     const raw = formData.get('keepImageUrls');
     const parsed = JSON.parse(String(raw ?? '[]'));

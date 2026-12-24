@@ -45,7 +45,13 @@ function seed() {
     ],
     projects: [
       project(1, 'Galpão de exemplo', 'Estrutura em madeira tratada.', 'comercial', 2),
-      project(2, 'Casa de exemplo', `Casa construída em madeira. ${'Detalhe da obra. '.repeat(20)}`, 'residencial', 3),
+      project(
+        2,
+        'Casa de exemplo',
+        `Casa construída em madeira. ${'Detalhe da obra. '.repeat(20)}`,
+        'residencial',
+        3
+      ),
     ],
   };
 }
@@ -135,7 +141,10 @@ function handleRest(req, res, url, body) {
   if (req.headers.accept?.includes('vnd.pgrst.object')) {
     return rows.length === 1
       ? send(res, 200, rows[0])
-      : send(res, 406, { code: 'PGRST116', message: 'JSON object requested, multiple (or no) rows returned' });
+      : send(res, 406, {
+          code: 'PGRST116',
+          message: 'JSON object requested, multiple (or no) rows returned',
+        });
   }
   return send(res, 200, rows);
 }
@@ -150,12 +159,20 @@ function handleStorage(req, res, url, body) {
   if (path === `${BUCKET_PATH}/list/project-images`) {
     const { prefix } = JSON.parse(body);
     const names = [...db.files.keys()].filter((key) => key.startsWith(`${prefix}/`));
-    return send(res, 200, names.map((key) => ({ name: key.slice(prefix.length + 1), id: key })));
+    return send(
+      res,
+      200,
+      names.map((key) => ({ name: key.slice(prefix.length + 1), id: key }))
+    );
   }
   if (req.method === 'DELETE') {
     const { prefixes } = JSON.parse(body);
     prefixes.forEach((key) => db.files.delete(key));
-    return send(res, 200, prefixes.map((name) => ({ name })));
+    return send(
+      res,
+      200,
+      prefixes.map((name) => ({ name }))
+    );
   }
   if (db.failUploads > 0) {
     db.failUploads -= 1;

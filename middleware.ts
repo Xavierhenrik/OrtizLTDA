@@ -8,10 +8,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(new URL('/api/auth/admin-login', request.url));
   }
 
-  if (
-    request.method === 'GET' &&
-    (path === '/admin/login' || path.startsWith('/admin/login/'))
-  ) {
+  if (request.method === 'GET' && (path === '/admin/login' || path.startsWith('/admin/login/'))) {
     return NextResponse.redirect(new URL('/', request.url));
   }
 
@@ -25,8 +22,7 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
   const isLogout = path.startsWith('/admin/logout');
-  const needsAdminPage =
-    path === '/admin' || (path.startsWith('/admin/') && !isLogout);
+  const needsAdminPage = path === '/admin' || (path.startsWith('/admin/') && !isLogout);
 
   if (needsAdminPage) {
     if (!user) {

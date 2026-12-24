@@ -1,10 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { getAdminUser } from '@/lib/auth-admin';
-import {
-  extractProjectFormFields,
-  extractProjectImageFiles,
-} from '@/lib/projects/form-parse';
+import { extractProjectFormFields, extractProjectImageFiles } from '@/lib/projects/form-parse';
 import { projectToApi, type ProjectRow } from '@/lib/project-map';
 import { uploadProjectImageFiles } from '@/lib/projects/upload-images';
 

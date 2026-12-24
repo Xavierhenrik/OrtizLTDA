@@ -19,18 +19,12 @@ export async function GET(request: Request) {
 
     if (error) {
       console.error('[keep-alive]', error);
-      return NextResponse.json(
-        { ok: false, at: new Date().toISOString() },
-        { status: 503 },
-      );
+      return NextResponse.json({ ok: false, at: new Date().toISOString() }, { status: 503 });
     }
 
     return NextResponse.json({ ok: true, at: new Date().toISOString() });
   } catch (e) {
     console.error('[keep-alive]', e);
-    return NextResponse.json(
-      { ok: false, at: new Date().toISOString() },
-      { status: 503 },
-    );
+    return NextResponse.json({ ok: false, at: new Date().toISOString() }, { status: 503 });
   }
 }

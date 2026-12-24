@@ -89,6 +89,7 @@ export function projetosModalLayoutToCssVars(layout: ProjetosModalLayout): Recor
     '--projetos-modal-info-max-w': `${layout.infoMaxWidth}px`,
     '--projetos-modal-body-h': `${layout.bodyHeight}px`,
     '--projetos-modal-gallery-w': layout.galleryFrameWidth > 0 ? `${layout.galleryFrameWidth}px` : '100%',
-    '--projetos-modal-gallery-h': layout.galleryFrameHeight > 0 ? `${layout.galleryFrameHeight}px` : 'min(52vh, 520px)',
+    '--projetos-modal-gallery-h':
+      layout.galleryFrameHeight > 0 ? `${layout.galleryFrameHeight}px` : 'min(52vh, 520px)',
   };
 }

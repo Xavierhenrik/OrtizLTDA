@@ -8,7 +8,8 @@ const PHOTO = Buffer.from(
 const photo = (name: string) => ({ name, mimeType: 'image/png', buffer: PHOTO });
 
 type State = { projects: { id: string; title: string; image_urls: string[] }[]; files: string[] };
-const control = async (action: string) => (await fetch(`${SUPABASE}/__test/${action}`)).json() as Promise<State>;
+const control = async (action: string) =>
+  (await fetch(`${SUPABASE}/__test/${action}`)).json() as Promise<State>;
 
 async function login(page: Page, email = 'admin@example.test', password = 'senha-de-teste') {
   await page.goto('/');

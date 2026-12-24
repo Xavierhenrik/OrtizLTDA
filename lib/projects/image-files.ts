@@ -52,9 +52,7 @@ export function naturalCompare(a: string, b: string): number {
 }
 
 export function sortImageFilesByPath(files: File[]): File[] {
-  return [...files].sort((a, b) =>
-    naturalCompare(getFileRelativePath(a), getFileRelativePath(b))
-  );
+  return [...files].sort((a, b) => naturalCompare(getFileRelativePath(a), getFileRelativePath(b)));
 }
 
 export function dedupeImageFiles(files: File[]): File[] {

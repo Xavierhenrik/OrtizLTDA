@@ -393,12 +393,22 @@ main.projetos-shell.projetos-shell--visible {
 
 .projetos-modal-edge--left {
   left: 0;
-  background: linear-gradient(to right, rgba(12, 14, 18, 0.82) 0%, rgba(12, 14, 18, 0.35) 55%, transparent 100%);
+  background: linear-gradient(
+    to right,
+    rgba(12, 14, 18, 0.82) 0%,
+    rgba(12, 14, 18, 0.35) 55%,
+    transparent 100%
+  );
 }
 
 .projetos-modal-edge--right {
   right: 0;
-  background: linear-gradient(to left, rgba(12, 14, 18, 0.82) 0%, rgba(12, 14, 18, 0.35) 55%, transparent 100%);
+  background: linear-gradient(
+    to left,
+    rgba(12, 14, 18, 0.82) 0%,
+    rgba(12, 14, 18, 0.35) 55%,
+    transparent 100%
+  );
 }
 
 @keyframes projetos-img-enter-next {

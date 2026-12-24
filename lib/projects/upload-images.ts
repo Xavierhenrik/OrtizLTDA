@@ -60,7 +60,10 @@ export async function removeAllProjectImages(supabase: SupabaseClient, projectId
     }
     if (!data?.length) return true;
     // Sempre relê a primeira página, porque a anterior acabou de ser removida.
-    const removed = await removePaths(supabase, data.map((file) => `${folder}/${file.name}`));
+    const removed = await removePaths(
+      supabase,
+      data.map((file) => `${folder}/${file.name}`)
+    );
     if (!removed) return false;
     if (data.length < STORAGE_LIST_PAGE) return true;
   }
