@@ -1,4 +1,10 @@
-export const IMAGE_UPLOAD_BATCH_SIZE = 8;
+export const MAX_FILES_PER_BATCH = 8;
+
+/**
+ * A Vercel recusa corpos acima de 4,5 MB com 413, antes de o handler rodar.
+ * A folga cobre os cabeçalhos do multipart.
+ */
+export const MAX_BATCH_BYTES = 4 * 1024 * 1024;
 
 export type BatchUploadProgress = {
   completed: number;
@@ -7,13 +13,33 @@ export type BatchUploadProgress = {
   batchTotal: number;
 };
 
-export function chunkArray<T>(items: T[], size: number): T[][] {
-  if (size <= 0) return items.length ? [items] : [];
-  const chunks: T[][] = [];
-  for (let i = 0; i < items.length; i += size) {
-    chunks.push(items.slice(i, i + size));
+export function findOversizedFiles(files: File[], maxBytes = MAX_BATCH_BYTES): File[] {
+  return files.filter((file) => file.size > maxBytes);
+}
+
+/** Agrupa mantendo a ordem, sem passar da quantidade nem do total de bytes por lote. */
+export function batchFiles(
+  files: File[],
+  maxFiles = MAX_FILES_PER_BATCH,
+  maxBytes = MAX_BATCH_BYTES
+): File[][] {
+  const batches: File[][] = [];
+  let current: File[] = [];
+  let currentBytes = 0;
+
+  for (const file of files) {
+    const isFull = current.length >= maxFiles || currentBytes + file.size > maxBytes;
+    if (current.length > 0 && isFull) {
+      batches.push(current);
+      current = [];
+      currentBytes = 0;
+    }
+    current.push(file);
+    currentBytes += file.size;
   }
-  return chunks;
+
+  if (current.length > 0) batches.push(current);
+  return batches;
 }
 
 type BatchUploadResponse = {
@@ -42,13 +68,13 @@ export async function uploadImagesInBatches(
     return { imageUrls: [], uploadedUrls: [] };
   }
 
-  const chunks = chunkArray(files, IMAGE_UPLOAD_BATCH_SIZE);
+  const batches = batchFiles(files);
   const uploadedUrls: string[] = [];
   let imageUrls: string[] = [];
 
-  for (let i = 0; i < chunks.length; i++) {
+  for (const [index, batch] of batches.entries()) {
     const formData = new FormData();
-    for (const file of chunks[i]) {
+    for (const file of batch) {
       formData.append('images', file);
     }
 
@@ -59,23 +85,22 @@ export async function uploadImagesInBatches(
       });
 
       if (!response.ok) {
-        throw new BatchUploadError('Falha ao enviar lote de imagens', uploadedUrls.length, imageUrls);
+        throw new Error(`HTTP ${response.status}`);
       }
 
       const data = (await response.json()) as BatchUploadResponse;
       imageUrls = data.imageUrls;
       uploadedUrls.push(...data.uploadedUrls);
-
-      onProgress?.({
-        completed: uploadedUrls.length,
-        total: files.length,
-        batchIndex: i + 1,
-        batchTotal: chunks.length,
-      });
-    } catch (err) {
-      if (err instanceof BatchUploadError) throw err;
+    } catch {
       throw new BatchUploadError('Falha ao enviar lote de imagens', uploadedUrls.length, imageUrls);
     }
+
+    onProgress?.({
+      completed: uploadedUrls.length,
+      total: files.length,
+      batchIndex: index + 1,
+      batchTotal: batches.length,
+    });
   }
 
   return { imageUrls, uploadedUrls };

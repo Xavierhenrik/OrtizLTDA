@@ -21,6 +21,8 @@ import {
 } from '@/lib/projects/image-files';
 import {
   BatchUploadError,
+  MAX_BATCH_BYTES,
+  findOversizedFiles,
   uploadImagesInBatches,
   type BatchUploadProgress,
 } from '@/lib/projects/client-upload';
@@ -279,7 +281,9 @@ export default function AdminDashboardPage() {
   const confirmDialogRef = useRef<HTMLDivElement>(null);
   const confirmCancelRef = useRef<HTMLButtonElement>(null);
 
+  // Fechar ou trocar de projeto durante o envio faria a resposta de um projeto cair no formulário de outro.
   const closeModal = useCallback(() => {
+    if (isSaving) return;
     if (enterAnimTimerRef.current) {
       clearTimeout(enterAnimTimerRef.current);
       enterAnimTimerRef.current = null;
@@ -291,9 +295,10 @@ export default function AdminDashboardPage() {
     setKeptImageUrls([]);
     setImportStats(null);
     setSaveError('');
-  }, []);
+  }, [isSaving]);
 
   const openModal = useCallback((project?: ProjectApi) => {
+    if (isSaving) return;
     setSaveError('');
     setImportStats(null);
     if (project) {
@@ -318,7 +323,7 @@ export default function AdminDashboardPage() {
       enterAnimTimerRef.current = null;
     }
     setModalOpen(true);
-  }, []);
+  }, [isSaving]);
 
   const loadProjects = useCallback(async () => {
     try {
@@ -384,6 +389,7 @@ export default function AdminDashboardPage() {
   }, [pendingDelete]);
 
   function pushPendingFiles(fileList: FileList | File[]) {
+    if (isSaving) return;
     const { files, stats } = processIncomingImageFiles(fileList);
 
     if (stats.accepted > 0 || stats.total > 0) {
@@ -440,14 +446,17 @@ export default function AdminDashboardPage() {
   }
 
   function removePendingImage(id: string) {
+    if (isSaving) return;
     setPendingImages((prev) => prev.filter((p) => p.id !== id));
   }
 
   function removeKeptUrl(index: number) {
+    if (isSaving) return;
     setKeptImageUrls((prev) => prev.filter((_, i) => i !== index));
   }
 
   function reorderKept(index: number, delta: number) {
+    if (isSaving) return;
     setKeptImageUrls((prev) => {
       const j = index + delta;
       if (j < 0 || j >= prev.length) return prev;
@@ -461,11 +470,18 @@ export default function AdminDashboardPage() {
     e.preventDefault();
     if (isSaving) return;
 
-    setIsSaving(true);
-    setSaveError('');
-
     const pendingFiles = pendingImages.map((p) => p.file);
     const totalPending = pendingFiles.length;
+
+    const oversized = findOversizedFiles(pendingFiles);
+    if (oversized.length > 0) {
+      const limitMb = MAX_BATCH_BYTES / 1024 / 1024;
+      setSaveError(`Acima de ${limitMb} MB: ${oversized.map((f) => f.name).join(', ')}. Reduza ou remova para salvar.`);
+      return;
+    }
+
+    setIsSaving(true);
+    setSaveError('');
 
     if (totalPending > 0) {
       setUploadProgress({ completed: 0, total: totalPending, batchIndex: 0, batchTotal: 0 });
@@ -488,11 +504,17 @@ export default function AdminDashboardPage() {
     try {
       const response = await fetch(url, { method, body: formData });
       if (!response.ok) {
-        setSaveError('Erro ao salvar projeto. Tente novamente.');
+        const body = (await response.json().catch(() => null)) as { message?: string } | null;
+        setSaveError(
+          response.status === 409 && body?.message ? body.message : 'Erro ao salvar projeto. Tente novamente.'
+        );
         return;
       }
 
       saved = (await response.json()) as ProjectApi;
+      // Fixa o id antes do envio: se as imagens falharem, o próximo Salvar edita em vez de criar outro projeto.
+      setCurrentProjectId(saved._id);
+      setModalTitle('Editar Projeto');
       const prevKept = new Set(keptImageUrls);
       let newlyUploaded: string[] = [];
 
@@ -528,11 +550,6 @@ export default function AdminDashboardPage() {
         setEnteringImageUrls([]);
       }
 
-      if (!currentProjectId && saved!._id) {
-        setCurrentProjectId(saved!._id);
-        setModalTitle('Editar Projeto');
-      }
-
       loadProjects();
       setSaveError('');
     } catch (err) {
@@ -541,10 +558,6 @@ export default function AdminDashboardPage() {
       if (err instanceof BatchUploadError && err.uploadedCount > 0) {
         setKeptImageUrls(err.imageUrls);
         setPendingImages((prev) => prev.slice(err.uploadedCount));
-        if (!currentProjectId && saved?._id) {
-          setCurrentProjectId(saved._id);
-          setModalTitle('Editar Projeto');
-        }
         loadProjects();
         setSaveError(
           `${err.uploadedCount} imagens enviadas; falha no restante. Clique em Salvar para continuar.`
@@ -552,8 +565,9 @@ export default function AdminDashboardPage() {
         return;
       }
 
+      if (saved) loadProjects();
       setSaveError(
-        totalPending > 0
+        saved
           ? 'Erro ao enviar imagens. O projeto foi salvo; tente adicionar as imagens restantes novamente.'
           : 'Erro ao salvar projeto. Tente novamente.'
       );
@@ -614,16 +628,6 @@ export default function AdminDashboardPage() {
             </button>
           </div>
         </div>
-        {saveError ? (
-          <p className="admin-error-banner" role="alert">
-            {saveError}
-          </p>
-        ) : null}
-        {deleteError ? (
-          <p className="admin-error-banner" role="alert">
-            {deleteError}
-          </p>
-        ) : null}
 
         <div className="projects-grid-admin">
           {projects.map((project) => (
@@ -695,6 +699,11 @@ export default function AdminDashboardPage() {
               O projeto <strong>{pendingDelete.title}</strong> será removido permanentemente, incluindo as imagens
               no armazenamento. Esta ação não pode ser desfeita.
             </p>
+            {deleteError ? (
+              <p className="admin-error-banner" role="alert">
+                {deleteError}
+              </p>
+            ) : null}
             <div className="admin-confirm-actions">
               <button
                 ref={confirmCancelRef}
@@ -818,8 +827,8 @@ export default function AdminDashboardPage() {
                     </div>
                     <p className="admin-dropzone-title">Adicionar imagens</p>
                     <p className="admin-dropzone-text">
-                      Arraste arquivos ou pastas aqui ou use os botões — <strong>várias imagens</strong> de uma
-                      vez.
+                      Arraste arquivos aqui ou use os botões para enviar <strong>várias imagens</strong> ou uma
+                      pasta inteira de uma vez.
                     </p>
                     <div className="admin-dropzone-actions">
                       <button
@@ -854,6 +863,11 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
             </div>
+            {saveError ? (
+              <p className="admin-error-banner admin-error-banner--modal" role="alert">
+                {saveError}
+              </p>
+            ) : null}
             <div className="modal-footer">
               {uploadProgress ? <UploadProgressBar progress={uploadProgress} /> : null}
               <button
