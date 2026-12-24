@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidateProjectPages } from '@/lib/projects/revalidate';
 import { createServerSupabase } from '@/lib/supabase/server';
 import { getAdminUser } from '@/lib/auth-admin';
 import {
@@ -109,6 +110,7 @@ export async function PUT(request: Request, { params }: Ctx) {
       );
     }
 
+    revalidateProjectPages(id);
     return NextResponse.json(projectToApi(final as ProjectRow));
   } catch (e) {
     console.error(e);
@@ -138,6 +140,7 @@ export async function DELETE(_request: Request, { params }: Ctx) {
 
     await removeAllProjectImages(supabase, id);
 
+    revalidateProjectPages(id);
     return NextResponse.json({ message: 'Projeto deletado com sucesso' });
   } catch (e) {
     console.error(e);

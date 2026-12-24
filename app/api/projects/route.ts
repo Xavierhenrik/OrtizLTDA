@@ -3,6 +3,7 @@ import { createServerSupabase } from '@/lib/supabase/server';
 import { getAdminUser } from '@/lib/auth-admin';
 import { extractProjectFormFields, extractProjectImageFiles } from '@/lib/projects/form-parse';
 import { projectToApi, type ProjectRow } from '@/lib/project-map';
+import { revalidateProjectPages } from '@/lib/projects/revalidate';
 import { uploadProjectImageFiles } from '@/lib/projects/upload-images';
 
 export const runtime = 'nodejs';
@@ -72,6 +73,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: 'Erro ao criar projeto' }, { status: 500 });
     }
 
+    revalidateProjectPages(projectId);
     return NextResponse.json(projectToApi(final as ProjectRow));
   } catch (e) {
     console.error(e);
