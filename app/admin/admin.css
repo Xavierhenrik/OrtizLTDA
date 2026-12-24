@@ -79,6 +79,11 @@ main.admin-shell.admin-shell--visible {
   line-height: 1.45;
 }
 
+.admin-error-banner--modal {
+  flex-shrink: 0;
+  margin: 0.75rem 0 0;
+}
+
 .admin-toolbar h1 {
   margin: 0;
   font-size: clamp(1.45rem, 4vw, 2rem);

@@ -20,7 +20,7 @@ export async function GET(request: Request) {
     if (error) {
       console.error('[keep-alive]', error);
       return NextResponse.json(
-        { ok: false, error: error.message, at: new Date().toISOString() },
+        { ok: false, at: new Date().toISOString() },
         { status: 503 },
       );
     }
@@ -29,7 +29,7 @@ export async function GET(request: Request) {
   } catch (e) {
     console.error('[keep-alive]', e);
     return NextResponse.json(
-      { ok: false, error: e instanceof Error ? e.message : 'Unknown error', at: new Date().toISOString() },
+      { ok: false, at: new Date().toISOString() },
       { status: 503 },
     );
   }

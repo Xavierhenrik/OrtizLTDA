@@ -7,8 +7,11 @@ import {
   parseKeepImageUrls,
 } from '@/lib/projects/form-parse';
 import { projectToApi, type ProjectRow } from '@/lib/project-map';
-import { PROJECT_IMAGES_BUCKET, projectImagePathFromPublicUrl } from '@/lib/supabase-storage';
-import { uploadProjectImageFiles } from '@/lib/projects/upload-images';
+import {
+  removeAllProjectImages,
+  removeProjectImagesByUrl,
+  uploadProjectImageFiles,
+} from '@/lib/projects/upload-images';
 
 export const runtime = 'nodejs';
 
@@ -50,6 +53,15 @@ export async function PUT(request: Request, { params }: Ctx) {
 
     const existingFromDb = Array.isArray(row?.image_urls) ? (row.image_urls as string[]) : [];
 
+    // Uma URL estranha indica formulário desatualizado ou de outro projeto. Filtrar em silêncio
+    // gravaria uma lista menor e apagaria do storage as fotos que ficaram de fora.
+    if (keepUrlsFromClient?.some((url) => !existingFromDb.includes(url))) {
+      return NextResponse.json(
+        { message: 'As imagens deste projeto mudaram. Recarregue a página e tente de novo.' },
+        { status: 409 }
+      );
+    }
+
     const uploaded: string[] = [];
     if (files.length > 0) {
       const { urls, error: uploadError } = await uploadProjectImageFiles(supabase, id, files);
@@ -61,9 +73,7 @@ export async function PUT(request: Request, { params }: Ctx) {
 
     let mergedImageUrls: string[] | undefined;
     if (hasExplicitKeep && keepUrlsFromClient !== undefined) {
-      const allowedOld = new Set(existingFromDb);
-      const sanitizedKeep = keepUrlsFromClient.filter((u) => allowedOld.has(u));
-      mergedImageUrls = [...sanitizedKeep, ...uploaded];
+      mergedImageUrls = [...keepUrlsFromClient, ...uploaded];
     } else if (files.length > 0) {
       mergedImageUrls = [...existingFromDb, ...uploaded];
     }
@@ -87,21 +97,16 @@ export async function PUT(request: Request, { params }: Ctx) {
 
     if (error || !final) {
       console.error(error);
+      await removeProjectImagesByUrl(supabase, uploaded);
       return NextResponse.json({ message: 'Erro ao atualizar projeto' }, { status: 500 });
     }
 
     if (mergedImageUrls !== undefined) {
-      const removedPaths = existingFromDb
-        .filter((url) => !mergedImageUrls.includes(url))
-        .map(projectImagePathFromPublicUrl)
-        .filter((p): p is string => Boolean(p));
-
-      if (removedPaths.length > 0) {
-        const { error: rmErr } = await supabase.storage.from(PROJECT_IMAGES_BUCKET).remove(removedPaths);
-        if (rmErr) {
-          console.error('Falha ao remover arquivos do storage', rmErr);
-        }
-      }
+      const kept = new Set(mergedImageUrls);
+      await removeProjectImagesByUrl(
+        supabase,
+        existingFromDb.filter((url) => !kept.has(url))
+      );
     }
 
     return NextResponse.json(projectToApi(final as ProjectRow));
@@ -120,12 +125,18 @@ export async function DELETE(_request: Request, { params }: Ctx) {
       return NextResponse.json({ message: 'Acesso negado' }, { status: 403 });
     }
 
-    const { error } = await supabase.from('projects').delete().eq('id', id);
+    const { data: deleted, error } = await supabase.from('projects').delete().eq('id', id).select('id');
 
     if (error) {
       console.error(error);
       return NextResponse.json({ message: 'Erro ao deletar projeto' }, { status: 500 });
     }
+
+    if (!deleted?.length) {
+      return NextResponse.json({ message: 'Projeto não encontrado' }, { status: 404 });
+    }
+
+    await removeAllProjectImages(supabase, id);
 
     return NextResponse.json({ message: 'Projeto deletado com sucesso' });
   } catch (e) {
