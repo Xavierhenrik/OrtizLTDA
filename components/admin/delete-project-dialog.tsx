@@ -4,7 +4,7 @@ import { faTrash } from '@fortawesome/free-solid-svg-icons';
 import { useState } from 'react';
 import { Icon } from '@/components/icon';
 import { Modal } from '@/components/modal';
-import { deleteProject } from '@/lib/projects/api-client';
+import { UncertainResultError, deleteProject } from '@/lib/projects/api-client';
 import type { Project } from '@/lib/projects/project';
 
 type DeleteProjectDialogProps = {
@@ -24,7 +24,10 @@ export function DeleteProjectDialog({ project, onClose, onDeleted }: DeleteProje
       await deleteProject(project.id);
       onDeleted();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Erro ao excluir projeto.');
+      // Repetir a exclusão é seguro: a API termina o que tiver ficado pela metade.
+      const isUncertain = cause instanceof UncertainResultError;
+      const message = cause instanceof Error ? cause.message : 'Erro ao excluir projeto.';
+      setError(isUncertain ? 'A conexão caiu. Clique em Excluir de novo para confirmar.' : message);
       setIsDeleting(false);
     }
   }

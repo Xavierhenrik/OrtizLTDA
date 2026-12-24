@@ -52,14 +52,14 @@ sequenceDiagram
     N->>R: envia o lote
     R->>S: grava os arquivos
     R->>D: acrescenta as URLs
-    alt o banco recusou
+    alt o projeto mudou (conflito)
       R->>S: apaga os arquivos do lote
     end
   end
   R-->>N: projeto atualizado
 ```
 
-Se um lote falhar, os anteriores ficam salvos e **Salvar** envia só o que falta.
+Se a API recusar um lote, os anteriores ficam salvos e **Salvar** envia só o que falta. Se a resposta se perder, não dá para saber o que foi gravado: o painel bloqueia **Salvar** e pede para reabrir o projeto.
 
 **Ordem das escritas:** primeiro o banco, depois apagar arquivos. Uma falha no meio deixa um arquivo sem uso, nunca um projeto apontando para uma foto inexistente.
 
@@ -94,7 +94,7 @@ O `proxy.ts` só evita mostrar o painel a quem não entrou. Quem protege os dado
 
 | Rota                                | Tipo                                        | Quem acessa                      |
 | ----------------------------------- | ------------------------------------------- | -------------------------------- |
-| `/`                                 | Estática                                    | Todos                            |
+| `/`                                 | Estática, renovada a cada 24 h              | Todos                            |
 | `/projetos`, `/projetos/[id]`       | Estática, renovada na escrita e a cada 24 h | Todos                            |
 | `/sitemap.xml`, `/robots.txt`       | Geradas                                     | Todos                            |
 | `/admin`                            | Dinâmica                                    | Administrador                    |

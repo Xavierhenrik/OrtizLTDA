@@ -21,7 +21,7 @@ flowchart LR
   CDN -. "gera a partir de" .-> DB
 ```
 
-O visitante recebe páginas prontas, que só são refeitas quando o painel altera algo. Se o banco cair, a última versão continua no ar, salvo logo após uma alteração.
+O visitante recebe páginas prontas, refeitas quando o painel altera algo e uma vez por dia. Se o banco cair, a última versão continua no ar, salvo logo após uma alteração.
 
 ## Rodar localmente
 

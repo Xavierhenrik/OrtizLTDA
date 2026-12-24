@@ -127,7 +127,24 @@ test('resposta perdida não deixa salvar de novo às cegas', async ({ page }) =>
   await form(page).getByRole('button', { name: 'Salvar' }).click();
   await expect(form(page).getByRole('alert')).toContainText('A conexão caiu');
   await expect(form(page).getByRole('button', { name: 'Salvar' })).toBeDisabled();
+
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.keyboard.press('Escape');
   await expect(card(page, 'Deck')).toHaveCount(1);
+});
+
+test('sem internet, o formulário continua aberto com o que foi digitado', async ({ page, context }) => {
+  await login(page);
+  await page.getByRole('button', { name: 'Novo projeto' }).click();
+  await form(page).getByLabel('Título').fill('Deck');
+  await form(page).getByLabel('Descrição').fill('Texto longo que não pode se perder.');
+
+  await context.setOffline(true);
+  await form(page).getByRole('button', { name: 'Salvar' }).click();
+  await expect(form(page).getByRole('alert')).toContainText('A conexão caiu');
+  // Tempo para uma navegação indevida aparecer.
+  await page.waitForTimeout(500);
+  await expect(form(page).getByLabel('Descrição')).toHaveValue('Texto longo que não pode se perder.');
 });
 
 test('foto ilegível é apontada e pode ser removida de uma vez', async ({ page }) => {

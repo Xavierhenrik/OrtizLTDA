@@ -71,6 +71,8 @@ export function ProjectFormModal({ project, onClose, onSaved }: ProjectFormModal
     if (isSaving) return;
     if (isDirty && !window.confirm('Descartar as alterações que não foram salvas?')) return;
     onClose();
+    // Só agora: sem rede, atualizar a página com o formulário aberto perderia o que foi digitado.
+    if (mustReopen) onSaved();
   }
 
   function edit(change: Partial<Fields>) {
@@ -127,10 +129,7 @@ export function ProjectFormModal({ project, onClose, onSaved }: ProjectFormModal
         onSaved(cause.project);
       } else {
         setError(cause instanceof Error ? cause.message : 'Erro ao salvar projeto.');
-        if (cause instanceof UncertainResultError) {
-          setMustReopen(true);
-          onSaved();
-        }
+        setMustReopen(cause instanceof UncertainResultError);
       }
       setStatus('idle');
     } finally {

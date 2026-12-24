@@ -27,25 +27,50 @@ export class UncertainResultError extends Error {
   }
 }
 
+class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+const lost = () => {
+  throw new UncertainResultError();
+};
+
 async function request(url: string, init: RequestInit): Promise<Response> {
-  const response = await fetch(url, init).catch(() => {
-    throw new UncertainResultError();
-  });
+  const response = await fetch(url, init).catch(lost);
   if (response.ok) return response;
   // Um 413 da Vercel, por exemplo, não vem em JSON.
   const body = (await response.json().catch(() => null)) as { message?: string } | null;
   // 5xx sem o nosso formato vem da plataforma (tempo esgotado, por exemplo), não da rota.
   if (!body?.message && response.status >= 500) throw new UncertainResultError();
-  throw new Error(body?.message ?? `Erro ${response.status}. Tente novamente.`);
+  throw new ApiError(body?.message ?? `Erro ${response.status}. Tente novamente.`, response.status);
 }
+
+/** A conexão também pode cair no meio do corpo, depois de o servidor já ter gravado. */
+const readProject = (response: Response) => response.json().catch(lost) as Promise<Project>;
 
 const sendJson = async (url: string, method: string, body: unknown) => {
   const headers = { 'Content-Type': 'application/json' };
-  const response = await request(url, { method, headers, body: JSON.stringify(body) });
-  return (await response.json()) as Project;
+  return readProject(await request(url, { method, headers, body: JSON.stringify(body) }));
 };
 
-export const createProject = (input: CreateProjectInput) => sendJson('/api/projects', 'POST', input);
+/**
+ * Criar é a única escrita sem versão para barrar a repetição. Por isso qualquer 5xx conta como
+ * incerto: o banco pode ter gravado antes de a rota falhar.
+ */
+export async function createProject(input: CreateProjectInput): Promise<Project> {
+  try {
+    return await sendJson('/api/projects', 'POST', input);
+  } catch (error) {
+    if (error instanceof ApiError && error.status >= 500) throw new UncertainResultError();
+    throw error;
+  }
+}
 
 export const updateProject = (id: string, input: UpdateProjectInput) =>
   sendJson(`/api/projects/${id}`, 'PUT', input);
@@ -68,7 +93,7 @@ export async function uploadImages(
     batch.forEach((file) => body.append('images', file));
     try {
       const response = await request(`/api/projects/${project.id}/images`, { method: 'POST', body });
-      current = (await response.json()) as Project;
+      current = await readProject(response);
     } catch (error) {
       if (error instanceof UncertainResultError) throw error;
       const reason = error instanceof Error ? error.message : 'Falha de rede.';

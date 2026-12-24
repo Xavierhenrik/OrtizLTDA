@@ -47,12 +47,12 @@ O código roda numa thread só. `await` não a bloqueia: devolve o controle, e a
 
 ## 4. Servidor
 
-| Leia                                                            | Observe                                                              | No Java                                              |
-| --------------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------- |
-| [`http.ts`](../lib/http.ts), `adminRoute`                       | Função que recebe uma função e devolve outra, com segurança em volta | `@PreAuthorize` e `@ControllerAdvice`                |
-| [`service.ts`](../lib/projects/service.ts), `updateIfUnchanged` | Versão no `WHERE`                                                    | `@Version` do JPA                                    |
-| [`service.ts`](../lib/projects/service.ts), `addProjectImages`  | Desfaz o envio se o banco recusar                                    | Transação não alcança o storage, então é compensação |
-| [`queries.ts`](../lib/projects/queries.ts), `getProject`        | `cache` vale por uma requisição                                      | Cache de primeiro nível do Hibernate                 |
+| Leia                                                            | Observe                                                                 | No Java                                              |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------- |
+| [`http.ts`](../lib/http.ts), `adminRoute`                       | Função que recebe uma função e devolve outra, com segurança em volta    | `@PreAuthorize` e `@ControllerAdvice`                |
+| [`service.ts`](../lib/projects/service.ts), `updateIfUnchanged` | Versão no `WHERE`                                                       | `@Version` do JPA                                    |
+| [`service.ts`](../lib/projects/service.ts), `addProjectImages`  | Desfaz o envio só no conflito: em outra falha, o banco pode ter gravado | Transação não alcança o storage, então é compensação |
+| [`queries.ts`](../lib/projects/queries.ts), `getProject`        | `cache` vale por uma requisição                                         | Cache de primeiro nível do Hibernate                 |
 
 **Exercício.** Hoje, se o processo cair entre gravar a foto e registrar a URL, sobra um arquivo sem uso. Desenhe como encontrá-los sem apagar uma foto que está sendo enviada agora.
 

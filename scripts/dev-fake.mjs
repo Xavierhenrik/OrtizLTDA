@@ -20,6 +20,6 @@ function stop(code = 0) {
   process.exit(code);
 }
 
-processes.forEach((child) => child.on('exit', (code) => stop(code ?? 0)));
+processes.forEach((child) => child.on('exit', (code) => stop(code ?? 1)));
 process.on('SIGINT', () => stop());
 process.on('SIGTERM', () => stop());
