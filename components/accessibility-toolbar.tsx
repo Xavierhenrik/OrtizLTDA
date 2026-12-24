@@ -1,5 +1,7 @@
 'use client';
 
+import { Icon } from '@/components/icon';
+import { faCircleHalfStroke, faMinus, faPlus, faUniversalAccess } from '@fortawesome/free-solid-svg-icons';
 import { useAccessibility } from '@/lib/accessibility-context';
 import { useId, useState } from 'react';
 
@@ -18,7 +20,7 @@ export function AccessibilityToolbar() {
         aria-label="Abrir opções de acessibilidade"
         onClick={() => setOpen((o) => !o)}
       >
-        <i className="fas fa-universal-access" aria-hidden />
+        <Icon icon={faUniversalAccess} />
       </button>
       {open ? (
         <div
@@ -28,10 +30,10 @@ export function AccessibilityToolbar() {
           className="a11y-toolbar__panel"
         >
           <button type="button" className="a11y-toolbar__action" onClick={increaseFont}>
-            <i className="fas fa-plus" aria-hidden /> Aumentar fonte
+            <Icon icon={faPlus} /> Aumentar fonte
           </button>
           <button type="button" className="a11y-toolbar__action" onClick={decreaseFont}>
-            <i className="fas fa-minus" aria-hidden /> Diminuir fonte
+            <Icon icon={faMinus} /> Diminuir fonte
           </button>
           <button
             type="button"
@@ -39,7 +41,7 @@ export function AccessibilityToolbar() {
             onClick={toggleHighContrast}
             aria-pressed={highContrast}
           >
-            <i className="fas fa-adjust" aria-hidden /> Alto contraste
+            <Icon icon={faCircleHalfStroke} /> Alto contraste
             {highContrast ? ' (ativo)' : ''}
           </button>
         </div>

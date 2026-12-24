@@ -1,8 +1,22 @@
 'use client';
 
+import { Icon } from '@/components/icon';
+import {
+  faArrowLeft,
+  faArrowRight,
+  faCloudArrowUp,
+  faFileImage,
+  faFloppyDisk,
+  faFolderOpen,
+  faPenToSquare,
+  faPlus,
+  faRightFromBracket,
+  faSpinner,
+  faTrash,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons';
 import { SiteHeader } from '@/components/site-header';
 import { useRestoreFocusWhenClosed } from '@/hooks/use-restore-focus-when-closed';
-import { useShellReveal } from '@/hooks/use-shell-reveal';
 import { useFocusTrap } from '@/lib/use-focus-trap';
 import Image from 'next/image';
 import { ChangeEvent, DragEvent, FormEvent, useCallback, useEffect, useRef, useState } from 'react';
@@ -13,11 +27,11 @@ import {
 } from '@/lib/projects/image-files';
 import {
   BatchUploadError,
-  MAX_BATCH_BYTES,
-  findOversizedFiles,
   uploadImagesInBatches,
   type BatchUploadProgress,
 } from '@/lib/projects/client-upload';
+import { PROJECT_CATEGORIES, categoryLabel } from '@/lib/projects/categories';
+import { UnreadableImageError, compressImage } from '@/lib/projects/compress-image';
 import type { ProjectApi } from '@/types/project';
 
 type ImportStats = {
@@ -58,6 +72,13 @@ function UploadProgressBar({ progress }: { progress: BatchUploadProgress }) {
       </p>
     </div>
   );
+}
+
+/** Uma por vez: decodificar várias fotos de câmera juntas esgota a memória do navegador. */
+async function compressAll(files: File[]): Promise<File[]> {
+  const compressed: File[] = [];
+  for (const file of files) compressed.push(await compressImage(file));
+  return compressed;
 }
 
 function formatImportStats(stats: ImportStats): string {
@@ -115,7 +136,7 @@ function PendingImagePreview({
           onClick={onRemove}
           aria-label={`Remover ${file.name}`}
         >
-          <i className="fas fa-times" aria-hidden />
+          <Icon icon={faXmark} />
         </button>
       </div>
       <span className="admin-pending-name" title={relativePath ?? getFileRelativePath(file)}>
@@ -207,7 +228,7 @@ function ExistingImageTile({
           unoptimized
         />
         <button type="button" className="admin-gallery-remove" onClick={onRemove} aria-label="Remover imagem">
-          <i className="fas fa-times" aria-hidden />
+          <Icon icon={faXmark} />
         </button>
       </div>
       <div className="admin-gallery-order">
@@ -218,7 +239,7 @@ function ExistingImageTile({
           onClick={() => onReorder(-1)}
           aria-label="Mover antes na ordem"
         >
-          <i className="fas fa-arrow-left" aria-hidden />
+          <Icon icon={faArrowLeft} />
         </button>
         <span className="admin-gallery-order-label">
           {index + 1}/{total}
@@ -230,7 +251,7 @@ function ExistingImageTile({
           onClick={() => onReorder(1)}
           aria-label="Mover depois na ordem"
         >
-          <i className="fas fa-arrow-right" aria-hidden />
+          <Icon icon={faArrowRight} />
         </button>
       </div>
     </li>
@@ -239,7 +260,6 @@ function ExistingImageTile({
 
 export default function AdminDashboardPage() {
   const [projects, setProjects] = useState<ProjectApi[]>([]);
-  const shellVisible = useShellReveal();
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState('Novo Projeto');
   const [currentProjectId, setCurrentProjectId] = useState<string | null>(null);
@@ -453,20 +473,22 @@ export default function AdminDashboardPage() {
     e.preventDefault();
     if (isSaving) return;
 
-    const pendingFiles = pendingImages.map((p) => p.file);
-    const totalPending = pendingFiles.length;
-
-    const oversized = findOversizedFiles(pendingFiles);
-    if (oversized.length > 0) {
-      const limitMb = MAX_BATCH_BYTES / 1024 / 1024;
-      setSaveError(
-        `Acima de ${limitMb} MB: ${oversized.map((f) => f.name).join(', ')}. Reduza ou remova para salvar.`
-      );
-      return;
-    }
-
     setIsSaving(true);
     setSaveError('');
+
+    let pendingFiles: File[];
+    try {
+      pendingFiles = await compressAll(pendingImages.map((image) => image.file));
+    } catch (error) {
+      setSaveError(
+        error instanceof UnreadableImageError
+          ? `O navegador não conseguiu ler ${error.fileName}. Converta para JPG ou PNG, ou remova para salvar.`
+          : 'Erro ao preparar as imagens. Tente novamente.'
+      );
+      setIsSaving(false);
+      return;
+    }
+    const totalPending = pendingFiles.length;
 
     if (totalPending > 0) {
       setUploadProgress({ completed: 0, total: totalPending, batchIndex: 0, batchTotal: 0 });
@@ -588,11 +610,7 @@ export default function AdminDashboardPage() {
     <>
       <SiteHeader />
 
-      <main
-        id="conteudo-principal"
-        tabIndex={-1}
-        className={`admin-shell${shellVisible ? ' admin-shell--visible' : ''}`}
-      >
+      <main id="conteudo-principal" tabIndex={-1} className="admin-shell">
         <div className="admin-toolbar">
           <h1>Painel administrativo</h1>
           <div className="admin-toolbar-actions">
@@ -603,13 +621,13 @@ export default function AdminDashboardPage() {
                 window.location.href = '/';
               }}
             >
-              <i className="fas fa-arrow-left" aria-hidden /> Voltar ao site
+              <Icon icon={faArrowLeft} /> Voltar ao site
             </button>
             <button type="button" className="btn-ortiz-outline" onClick={logout}>
-              <i className="fas fa-sign-out-alt" aria-hidden /> Sair
+              <Icon icon={faRightFromBracket} /> Sair
             </button>
             <button type="button" className="btn-ortiz-primary btn-ortiz-static" onClick={() => openModal()}>
-              <i className="fas fa-plus" aria-hidden /> Novo projeto
+              <Icon icon={faPlus} /> Novo projeto
             </button>
           </div>
         </div>
@@ -633,10 +651,10 @@ export default function AdminDashboardPage() {
               )}
               <div className="project-info">
                 <h3 className="project-title">{project.title}</h3>
-                <div className="project-category">{project.category}</div>
+                <div className="project-category">{categoryLabel(project.category)}</div>
                 <div className="project-actions">
                   <button type="button" className="btn-ortiz-success" onClick={() => openModal(project)}>
-                    <i className="fas fa-edit" aria-hidden /> Editar
+                    <Icon icon={faPenToSquare} /> Editar
                   </button>
                   <button
                     type="button"
@@ -646,7 +664,7 @@ export default function AdminDashboardPage() {
                       setPendingDelete({ id: project._id, title: project.title });
                     }}
                   >
-                    <i className="fas fa-trash" aria-hidden /> Excluir
+                    <Icon icon={faTrash} /> Excluir
                   </button>
                 </div>
               </div>
@@ -702,7 +720,7 @@ export default function AdminDashboardPage() {
                 className="btn-ortiz-danger admin-confirm-delete-btn"
                 onClick={executeDeleteProject}
               >
-                <i className="fas fa-trash" aria-hidden /> Excluir
+                <Icon icon={faTrash} /> Excluir
               </button>
             </div>
           </div>
@@ -754,10 +772,11 @@ export default function AdminDashboardPage() {
                     onChange={(e) => setCategory(e.target.value)}
                     required
                   >
-                    <option value="residencial">Residencial</option>
-                    <option value="comercial">Comercial</option>
-                    <option value="industrial">Industrial</option>
-                    <option value="instalacoes-rurais">Instalações Rurais</option>
+                    {PROJECT_CATEGORIES.map(({ value, label }) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>
@@ -819,7 +838,7 @@ export default function AdminDashboardPage() {
                       onChange={onFolderFilesChange}
                     />
                     <div className="admin-dropzone-icon" aria-hidden>
-                      <i className="fas fa-cloud-upload-alt" aria-hidden />
+                      <Icon icon={faCloudArrowUp} />
                     </div>
                     <p className="admin-dropzone-title">Adicionar imagens</p>
                     <p className="admin-dropzone-text">
@@ -832,14 +851,14 @@ export default function AdminDashboardPage() {
                         className="btn-ortiz-outline admin-dropzone-btn"
                         onClick={() => fileInputRef.current?.click()}
                       >
-                        <i className="fas fa-file-image" aria-hidden /> Escolher arquivos
+                        <Icon icon={faFileImage} /> Escolher arquivos
                       </button>
                       <button
                         type="button"
                         className="btn-ortiz-outline admin-dropzone-btn"
                         onClick={() => folderInputRef.current?.click()}
                       >
-                        <i className="fas fa-folder-open" aria-hidden /> Escolher pasta
+                        <Icon icon={faFolderOpen} /> Escolher pasta
                       </button>
                     </div>
                   </div>
@@ -879,7 +898,7 @@ export default function AdminDashboardPage() {
                 className="btn-ortiz-primary btn-ortiz-static btn-modal-save"
                 disabled={isSaving}
               >
-                <i className={`fas ${isSaving ? 'fa-spinner fa-spin' : 'fa-save'}`} aria-hidden />{' '}
+                <Icon icon={isSaving ? faSpinner : faFloppyDisk} spin={isSaving} />{' '}
                 {isSaving ? 'Salvando…' : 'Salvar'}
               </button>
             </div>

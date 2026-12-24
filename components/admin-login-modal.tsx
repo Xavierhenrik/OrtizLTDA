@@ -1,5 +1,7 @@
 'use client';
 
+import { Icon } from '@/components/icon';
+import { faDesktop } from '@fortawesome/free-solid-svg-icons';
 import './admin-login.css';
 import './admin-login-modal.css';
 
@@ -85,7 +87,7 @@ export function AdminLoginModal({ open, onClose }: AdminLoginModalProps) {
           </div>
           <aside className="admin-login-modal-notice" role="status" aria-live="polite">
             <p className="admin-mobile-notice__text">
-              <i className="fas fa-desktop admin-mobile-notice__icon" aria-hidden />
+              <Icon icon={faDesktop} />
               <span>
                 <strong>Experiência completa.</strong> Para revisar galerias e editar projetos com mais espaço
                 na tela, recomendamos abrir o painel no computador ou em tablet.

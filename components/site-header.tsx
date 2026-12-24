@@ -1,10 +1,15 @@
 'use client';
 
-import { AdminLoginModal } from '@/components/admin-login-modal';
-import { createBrowserSupabase } from '@/lib/supabase/browser';
+import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
+
+// Login e cliente do Supabase só interessam ao administrador: ficam fora do JS do visitante.
+const AdminLoginModal = dynamic(() =>
+  import('@/components/admin-login-modal').then((module) => module.AdminLoginModal)
+);
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -18,6 +23,7 @@ export function SiteHeader() {
     }
 
     try {
+      const { createBrowserSupabase } = await import('@/lib/supabase/browser');
       const supabase = createBrowserSupabase();
       const {
         data: { session },
@@ -45,13 +51,14 @@ export function SiteHeader() {
         <div className="logo-bg">
           <Link href="/" className="logo-link" aria-label="Ortiz Ltda — Início">
             <span className="logo-mark">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/logo-construtora-ortiz.png"
                 alt="Construtora Ortiz Ltda"
+                width={1024}
+                height={504}
+                sizes="240px"
+                priority
                 className="logo-img"
-                decoding="async"
-                fetchPriority="high"
               />
             </span>
           </Link>
@@ -61,12 +68,20 @@ export function SiteHeader() {
       <nav aria-label="Principal">
         <ul>
           <li>
-            <Link href="/" className={pathname === '/' ? 'active' : undefined}>
+            <Link
+              href="/"
+              className={pathname === '/' ? 'active' : undefined}
+              aria-current={pathname === '/' ? 'page' : undefined}
+            >
               Início
             </Link>
           </li>
           <li>
-            <Link href="/projetos" className={pathname.startsWith('/projetos') ? 'active' : undefined}>
+            <Link
+              href="/projetos"
+              className={pathname.startsWith('/projetos') ? 'active' : undefined}
+              aria-current={pathname === '/projetos' ? 'page' : undefined}
+            >
               Projetos
             </Link>
           </li>
@@ -81,7 +96,7 @@ export function SiteHeader() {
           </li>
         </ul>
       </nav>
-      <AdminLoginModal open={adminLoginOpen} onClose={() => setAdminLoginOpen(false)} />
+      {adminLoginOpen ? <AdminLoginModal open onClose={() => setAdminLoginOpen(false)} /> : null}
     </header>
   );
 }

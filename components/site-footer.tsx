@@ -1,3 +1,9 @@
+import { Icon } from '@/components/icon';
+import { faInstagram, faWhatsapp } from '@fortawesome/free-brands-svg-icons';
+import { faEnvelope, faLocationDot, faPhone } from '@fortawesome/free-solid-svg-icons';
+import Image from 'next/image';
+import { SITE } from '@/lib/site';
+
 export function SiteFooter() {
   return (
     <footer>
@@ -8,34 +14,33 @@ export function SiteFooter() {
         </span>
         <div className="footer-info">
           <span>
-            <i className="fa fa-map-marker-alt" aria-hidden /> Atendemos toda a cidade de Lages e região
+            <Icon icon={faLocationDot} /> Atendemos toda a cidade de Lages e região
           </span>
           <span>
-            <i className="fa fa-phone" aria-hidden /> (49) 9992-8749
+            <Icon icon={faPhone} /> {SITE.phone}
           </span>
           <span>
-            <i className="fa fa-envelope" aria-hidden />{' '}
-            <a href="mailto:ConstrutoraortizLtda@gmail.com">ConstrutoraortizLtda@gmail.com</a>
+            <Icon icon={faEnvelope} /> <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
           </span>
         </div>
         <div className="footer-social">
           <a
-            href="https://www.instagram.com/construtoraortizltda?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
+            href={SITE.instagram}
             aria-label="Instagram da Ortiz Ltda (abre em nova aba)"
             title="Instagram"
             target="_blank"
             rel="noreferrer"
           >
-            <i className="fab fa-instagram" aria-hidden />
+            <Icon icon={faInstagram} />
           </a>
           <a
-            href="https://wa.me/554999928749"
+            href={SITE.whatsapp}
             aria-label="WhatsApp da Ortiz Ltda (abre em nova aba)"
             title="WhatsApp"
             target="_blank"
             rel="noreferrer"
           >
-            <i className="fab fa-whatsapp" aria-hidden />
+            <Icon icon={faWhatsapp} />
           </a>
         </div>
 
@@ -44,13 +49,13 @@ export function SiteFooter() {
             <span className="footer-credit-prefix">Soluções digitais por</span>
             <div className="footer-credit-brand">
               <span className="logo-mark">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src="/bx-tecnologia-logo.png"
                   alt=""
+                  width={1024}
+                  height={611}
+                  sizes="120px"
                   className="logo-img logo-img--bx-footer"
-                  decoding="async"
-                  loading="lazy"
                 />
               </span>
               <span className="footer-credit-name">BX Tecnologia</span>

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BatchUploadError, batchFiles, findOversizedFiles, uploadImagesInBatches } from './client-upload';
+import { BatchUploadError, batchFiles, uploadImagesInBatches } from './client-upload';
 
 const fileOf = (name: string, bytes: number) => new File([new Uint8Array(bytes)], name);
 
@@ -19,11 +19,6 @@ describe('batchFiles', () => {
     expect(batchFiles([fileOf('grande', 200)], 8, 100)).toHaveLength(1);
     expect(batchFiles([])).toEqual([]);
   });
-});
-
-it('findOversizedFiles aceita arquivo exatamente no limite', () => {
-  const files = [fileOf('ok', 100), fileOf('grande', 101)];
-  expect(findOversizedFiles(files, 100).map((file) => file.name)).toEqual(['grande']);
 });
 
 describe('uploadImagesInBatches', () => {

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { AccessibilityToolbar } from '@/components/accessibility-toolbar';
 import { VlibrasWidget } from '@/components/vlibras-widget';
 import { AccessibilityProvider } from '@/lib/accessibility-context';
+import { SITE } from '@/lib/site';
 import { Inter, Montserrat } from 'next/font/google';
 import './globals.css';
 
@@ -19,8 +20,15 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  title: 'Ortiz Ltda — Construção Civil',
-  description: 'Tradição e precisão em construção de madeira',
+  metadataBase: new URL(SITE.url),
+  title: { default: 'Ortiz Ltda — Construção Civil', template: '%s | Ortiz Ltda' },
+  description: SITE.description,
+  openGraph: {
+    siteName: SITE.name,
+    locale: 'pt_BR',
+    type: 'website',
+    images: [{ url: '/hero-real.jpg', width: 1280, height: 720 }],
+  },
   icons: {
     icon: '/logo-construtora-ortiz.png',
     apple: '/logo-construtora-ortiz.png',
@@ -38,10 +46,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR" className={`${inter.variable} ${montserrat.variable}`}>
       <head>
         <link rel="stylesheet" href="/style.css" />
-        <link
-          rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
-        />
       </head>
       <body>
         <AccessibilityProvider>

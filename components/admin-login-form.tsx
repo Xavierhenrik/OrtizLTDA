@@ -23,7 +23,7 @@ export function AdminLoginForm({ onSuccess }: AdminLoginFormProps) {
     const password = (form.elements.namedItem('password') as HTMLInputElement)?.value;
 
     try {
-      const response = await fetch('/admin/login', {
+      const response = await fetch('/api/auth/admin-login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),

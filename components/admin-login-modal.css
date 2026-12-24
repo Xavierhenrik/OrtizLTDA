@@ -102,7 +102,7 @@
     gap: 0.5rem;
   }
 
-  .admin-login-modal-notice .admin-mobile-notice__icon {
+  .admin-login-modal-notice .icon {
     flex-shrink: 0;
     margin-top: 0.15rem;
     color: var(--color-brand);

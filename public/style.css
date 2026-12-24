@@ -163,9 +163,6 @@ nav span.active {
   padding: 8px 0;
   white-space: nowrap;
 }
-.search-icon i {
-  font-size: 1.2rem;
-}
 .hero {
   position: relative;
   min-height: 80vh;
@@ -181,15 +178,6 @@ nav span.active {
   text-align: center;
   max-width: 800px;
   margin: 0 auto;
-  opacity: 0;
-  transform: translateY(40px);
-  transition:
-    opacity 1s,
-    transform 1s;
-}
-.hero-content.show {
-  opacity: 1;
-  transform: translateY(0);
 }
 .hero-title {
   font-family: var(--font-display);
@@ -235,7 +223,7 @@ nav span.active {
   color: var(--color-accent-gold);
   font-size: 1.05rem;
 }
-.footer-info i {
+.footer-info .icon {
   margin-right: 6px;
 }
 .footer-info a {
@@ -553,7 +541,7 @@ footer {
   font-size: 1.25rem;
   padding: 18px 38px;
 }
-.btn-ortiz-hero i {
+.btn-ortiz-hero .icon {
   font-size: 1.3em;
 }
 .btn-ortiz-pulse {

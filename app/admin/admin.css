@@ -31,7 +31,7 @@
     gap: 0.5rem;
   }
 
-  .admin-mobile-notice__icon {
+  .admin-mobile-notice .icon {
     flex-shrink: 0;
     margin-top: 0.15rem;
     color: var(--color-brand);
@@ -47,16 +47,6 @@ main.admin-shell {
   margin: 0 auto;
   padding: 20px 16px 48px;
   box-sizing: border-box;
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity 0.75s ease,
-    transform 0.75s ease;
-}
-
-main.admin-shell.admin-shell--visible {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .admin-toolbar {
